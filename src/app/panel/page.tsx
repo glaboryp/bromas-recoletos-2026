@@ -7,7 +7,7 @@ import { Logo } from "@/components/Logo";
 import { listarCanciones } from "@/lib/almacen";
 import { esImprimible, queFalta, tituloVisible } from "@/lib/canciones";
 import { haySesion } from "@/lib/sesion";
-import { salirDelPanel } from "./acciones";
+import { borrar, salirDelPanel } from "./acciones";
 import { BotonBorrar } from "./BotonBorrar";
 import estilos from "./panel.module.css";
 
@@ -31,6 +31,7 @@ export default async function Panel() {
           Añadir canción
         </Link>
         {imprimibles.length > 0 && <DescargarTodas canciones={imprimibles} />}
+        <Link href="/panel/wrapped">Wrapped</Link>
       </div>
       {canciones.length > 0 && (
         <p className={estilos.imprimir}>
@@ -55,7 +56,11 @@ export default async function Panel() {
               <Link href={`/panel/${cancion.slug}`}>Editar</Link>
               <Link href={`/canciones/${cancion.slug}`}>Ver</Link>
               <DescargarUna cancion={cancion} />
-              <BotonBorrar slug={cancion.slug} titulo={tituloVisible(cancion)} />
+              <BotonBorrar
+                nombre={tituloVisible(cancion)}
+                aviso="El QR impreso de esta canción dejará de funcionar."
+                accion={borrar.bind(null, cancion.slug)}
+              />
             </div>
           </li>
         ))}
