@@ -50,17 +50,19 @@ export async function obtenerCancion(slug: string): Promise<Cancion | null> {
 }
 
 export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
-  if (!datos.caratulaUrl) throw new Error("Falta la carátula");
+  const { titulo = "", para = "", letra = "" } = datos;
   const canciones = await listarCanciones();
-  const repetida = canciones.find((c) => c.caratulaUrl === datos.caratulaUrl);
+  const repetida = canciones.find((c) => c.caratulaUrl === datos.caratulaUrl || c.audioUrl === datos.audioUrl);
   if (repetida) return editarCancion(repetida.slug, datos);
 
   await comprobarArchivos([datos.caratulaUrl, datos.audioUrl]);
   const cancion: Cancion = {
-    ...datos,
-    caratulaUrl: datos.caratulaUrl,
+    titulo,
+    para,
+    letra,
+    caratulaUrl: datos.caratulaUrl ?? null,
     audioUrl: datos.audioUrl ?? null,
-    slug: crearSlug(datos.titulo, canciones.map((c) => c.slug)),
+    slug: crearSlug(titulo || para, canciones.map((c) => c.slug)),
     creadaEn: new Date().toISOString(),
   };
   await escribir(cancion);
@@ -72,7 +74,9 @@ export async function editarCancion(slug: string, datos: DatosCancion): Promise<
   if (!antes) throw new Error(`No existe la canción ${slug}`);
   const cancion: Cancion = {
     ...antes,
-    ...datos,
+    titulo: datos.titulo ?? antes.titulo,
+    para: datos.para ?? antes.para,
+    letra: datos.letra ?? antes.letra,
     caratulaUrl: datos.caratulaUrl ?? antes.caratulaUrl,
     audioUrl: datos.audioUrl ?? antes.audioUrl,
   };
@@ -94,5 +98,5 @@ export async function borrarCancion(slug: string): Promise<void> {
   const cancion = await obtenerCancion(slug);
   if (!cancion) return;
   const urls = [...(await versiones(`${CANCIONES}${slug}/`)).values()];
-  await del([...urls, cancion.caratulaUrl, ...(cancion.audioUrl ? [cancion.audioUrl] : [])]);
+  await del([...urls, cancion.caratulaUrl, cancion.audioUrl].filter((url) => url !== null));
 }

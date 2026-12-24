@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { DescargarTodas, DescargarUna } from "@/components/Descargas";
 import { Logo } from "@/components/Logo";
 import { listarCanciones } from "@/lib/almacen";
+import { esImprimible, queFalta, tituloVisible } from "@/lib/canciones";
 import { haySesion } from "@/lib/sesion";
 import { salirDelPanel } from "./acciones";
 import { BotonBorrar } from "./BotonBorrar";
@@ -15,6 +16,7 @@ export const metadata: Metadata = { title: "Panel" };
 export default async function Panel() {
   if (!(await haySesion())) redirect("/panel/entrar");
   const canciones = await listarCanciones();
+  const imprimibles = canciones.filter(esImprimible);
   return (
     <main className="pagina">
       <div className={estilos.cabecera}>
@@ -28,10 +30,12 @@ export default async function Panel() {
         <Link href="/panel/nueva" className="boton">
           Añadir canción
         </Link>
-        {canciones.length > 0 && <DescargarTodas canciones={canciones} />}
+        {imprimibles.length > 0 && <DescargarTodas canciones={imprimibles} />}
       </div>
       {canciones.length > 0 && (
         <p className={estilos.imprimir}>
+          {imprimibles.length < canciones.length &&
+            `Fundas listas para imprimir: ${imprimibles.length} de ${canciones.length}. Las demás necesitan título, carátula y letra. `}
           Imprime a tamaño real (100 %). Si lo haces a doble cara, elige girar por el borde largo.
         </p>
       )}
@@ -39,19 +43,19 @@ export default async function Panel() {
       <ul className={estilos.lista}>
         {canciones.map((cancion) => (
           <li key={cancion.slug} className={estilos.cancion}>
-            <Image src={cancion.caratulaUrl} alt="" width={96} height={96} />
+            <Image src={cancion.caratulaUrl ?? "/sin-caratula.svg"} alt="" width={96} height={96} />
             <div>
-              <h2>{cancion.titulo}</h2>
+              <h2>{tituloVisible(cancion)}</h2>
               <p>
                 Para {cancion.para}
-                {!cancion.audioUrl && ". Falta el audio."}
+                {queFalta(cancion).length > 0 && `. Falta: ${queFalta(cancion).join(", ")}.`}
               </p>
             </div>
             <div className={estilos.acciones}>
               <Link href={`/panel/${cancion.slug}`}>Editar</Link>
               <Link href={`/canciones/${cancion.slug}`}>Ver</Link>
               <DescargarUna cancion={cancion} />
-              <BotonBorrar slug={cancion.slug} titulo={cancion.titulo} />
+              <BotonBorrar slug={cancion.slug} titulo={tituloVisible(cancion)} />
             </div>
           </li>
         ))}

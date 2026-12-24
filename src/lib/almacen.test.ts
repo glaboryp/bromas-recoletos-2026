@@ -125,6 +125,27 @@ test("guardar desde un formulario antiguo no borra el audio ni la carátula que 
   expect(nube.has("dev/archivos/otra.mp3")).toBe(true);
 });
 
+test("con solo para quién se guarda, y su dirección no cambia al completarla", async () => {
+  const { slug } = await crearCancion({ para: "Lucía" });
+  vi.advanceTimersByTime(10);
+  await crearCancion({ para: "Lucía" });
+  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["lucia", "lucia-2"]);
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { ...datos(), audioUrl: undefined });
+  expect(await obtenerCancion(slug)).toMatchObject({ slug: "lucia", titulo: "Siete alarmas", audioUrl: null });
+  await borrarCancion(slug);
+  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["lucia-2"]);
+});
+
+test("dos personas pueden completar a la vez campos distintos", async () => {
+  const { slug } = await crearCancion({ para: "Lucía" });
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { letra: "Suena" });
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { titulo: "Siete alarmas" });
+  expect(await obtenerCancion(slug)).toMatchObject({ titulo: "Siete alarmas", para: "Lucía", letra: "Suena" });
+});
+
 test("si falla la limpieza, el cambio queda guardado", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { slug } = await crearCancion(datos());

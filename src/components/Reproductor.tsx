@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import type { Cancion } from "@/lib/canciones";
+import { type Cancion, tituloVisible } from "@/lib/canciones";
 import estilos from "./Reproductor.module.css";
 
 const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -35,10 +35,10 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
     <div>
       <div className={estilos.funda}>
         <Image src="/roscon.svg" alt="" width={600} height={600} unoptimized priority className={estilos.roscon} data-sonando={sonando} />
-        <Image src={cancion.caratulaUrl} alt={`Carátula de ${cancion.titulo}`} width={900} height={900} sizes="(min-width: 900px) 420px, 78vw" priority className={estilos.caratula} />
+        <Image src={cancion.caratulaUrl ?? "/sin-caratula.svg"} alt={cancion.caratulaUrl ? `Carátula de ${tituloVisible(cancion)}` : ""} width={900} height={900} sizes="(min-width: 900px) 420px, 78vw" priority className={estilos.caratula} />
       </div>
-      <h1 className={estilos.titulo}>{cancion.titulo}</h1>
-      <p className={estilos.para}>Para {cancion.para}</p>
+      <h1 className={estilos.titulo}>{tituloVisible(cancion)}</h1>
+      {cancion.titulo && <p className={estilos.para}>Para {cancion.para}</p>}
 
       {!cancion.audioUrl && <p className={estilos.aviso}>La canción llega muy pronto.</p>}
       {cancion.audioUrl && (

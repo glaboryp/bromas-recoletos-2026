@@ -79,7 +79,12 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
     const errorAudio = hayAudio ? comprobarAudio(audio) : null;
     if (errorAudio) return setErrores((e) => ({ ...e, audio: errorAudio }));
     if (errores.caratula) return setErrores((e) => ({ ...e, audio: undefined, general: "Cambia la carátula antes de guardar: la que has elegido no se puede usar." }));
-    if (!caratula && !cancion) return setErrores((e) => ({ caratula: e.caratula ?? "Elige una carátula." }));
+
+    // Unchanged texts are not sent, so a stale form cannot undo what somebody else saved.
+    const cambiado = (campo: "titulo" | "para" | "letra") => {
+      const valor = String(campos.get(campo));
+      return cancion && normalizarLetra(valor) === normalizarLetra(cancion[campo]) ? undefined : valor;
+    };
 
     setErrores({});
     setProgreso({ texto: "Guardando…", valor: 0 });
@@ -89,9 +94,9 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
       const audioUrl = hayAudio ? await subir(audio, extension, "Subiendo el audio…") : undefined;
       setProgreso({ texto: "Guardando…", valor: 100 });
       const resultado = await guardar(cancion?.slug ?? null, {
-        titulo: String(campos.get("titulo")),
-        para: String(campos.get("para")),
-        letra: String(campos.get("letra")),
+        titulo: cambiado("titulo"),
+        para: cambiado("para"),
+        letra: cambiado("letra"),
         caratulaUrl,
         audioUrl,
       });
@@ -109,9 +114,10 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
       onSubmit={alEnviar}
       onBlur={(e) => e.target.matches("#titulo, #para, #letra") && revisarPapel(new FormData(e.currentTarget)).catch(() => {})}
       className={`${estilos.hoja} ${estilos.formulario}`}>
+      <p>Para guardar solo hace falta «Para quién». Lo demás se puede completar otro día.</p>
       <div className={estilos.campo}>
         <label htmlFor="titulo">Título</label>
-        <input id="titulo" name="titulo" required maxLength={80} defaultValue={cancion?.titulo} />
+        <input id="titulo" name="titulo" maxLength={80} defaultValue={cancion?.titulo} />
       </div>
       <div className={estilos.campo}>
         <label htmlFor="para">Para quién</label>
@@ -129,10 +135,10 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
       </div>
       <div className={estilos.campo}>
         <label htmlFor="letra">Letra</label>
-        <textarea id="letra" name="letra" required maxLength={10000} defaultValue={cancion?.letra} />
+        <textarea id="letra" name="letra" maxLength={10000} defaultValue={cancion?.letra} />
       </div>
       <div className={estilos.campo}>
-        <label htmlFor="audio">Audio (opcional)</label>
+        <label htmlFor="audio">Audio</label>
         <input id="audio" name="audio" type="file" accept=".mp3,.m4a,audio/mpeg,audio/mp4" aria-describedby="audio-ayuda" />
         <p id="audio-ayuda" className={estilos.ayuda}>
           MP3 o M4A, hasta 20 MB. {cancion?.audioUrl ? "Ya hay un audio: elige otro solo si quieres cambiarlo." : "Puedes añadirlo más tarde."}

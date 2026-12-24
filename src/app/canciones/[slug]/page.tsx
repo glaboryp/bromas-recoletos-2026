@@ -5,6 +5,7 @@ import { cache } from "react";
 import { Logo } from "@/components/Logo";
 import { Reproductor } from "@/components/Reproductor";
 import { obtenerCancion } from "@/lib/almacen";
+import { tituloVisible } from "@/lib/canciones";
 import estilos from "./cancion.module.css";
 
 export const dynamic = "force-static";
@@ -17,7 +18,8 @@ export async function generateMetadata({ params }: PageProps<"/canciones/[slug]"
   const cancion = await leerCancion((await params).slug);
   if (!cancion) return {};
   const description = `Para ${cancion.para}`;
-  return { title: cancion.titulo, description, openGraph: { title: cancion.titulo, description, images: [cancion.caratulaUrl] } };
+  const title = tituloVisible(cancion);
+  return { title, description, openGraph: { title, description, images: cancion.caratulaUrl ?? [] } };
 }
 
 export default async function PaginaCancion({ params }: PageProps<"/canciones/[slug]">) {
@@ -35,7 +37,7 @@ export default async function PaginaCancion({ params }: PageProps<"/canciones/[s
       <div className={estilos.columnas}>
         <Reproductor cancion={cancion} />
         <section className={estilos.letra} aria-label="Letra">
-          {cancion.letra}
+          {cancion.letra || "La letra llega muy pronto."}
         </section>
       </div>
     </main>

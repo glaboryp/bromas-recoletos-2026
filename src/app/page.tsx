@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
 import { listarCanciones } from "@/lib/almacen";
+import { tituloVisible } from "@/lib/canciones";
 import estilos from "./inicio.module.css";
 
 export const dynamic = "force-static";
@@ -26,8 +27,8 @@ export default async function Inicio() {
               <div className={estilos.funda}>
                 <Image src="/roscon.svg" alt="" width={300} height={300} unoptimized className={estilos.disco} />
                 <Image
-                  src={cancion.caratulaUrl}
-                  alt={`Carátula de ${cancion.titulo}`}
+                  src={cancion.caratulaUrl ?? "/sin-caratula.svg"}
+                  alt={cancion.caratulaUrl ? `Carátula de ${tituloVisible(cancion)}` : ""}
                   width={600}
                   height={600}
                   sizes="(min-width: 900px) 270px, 45vw"
@@ -35,8 +36,8 @@ export default async function Inicio() {
                   className={estilos.caratula}
                 />
               </div>
-              <h2>{cancion.titulo}</h2>
-              <p>Para {cancion.para}</p>
+              <h2>{tituloVisible(cancion)}</h2>
+              {cancion.titulo && <p>Para {cancion.para}</p>}
             </Link>
           </li>
         ))}

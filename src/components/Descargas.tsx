@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Cancion } from "@/lib/canciones";
+import { type Cancion, esImprimible } from "@/lib/canciones";
 import type { Recursos } from "@/lib/funda";
 
 async function bytes(url: string): Promise<Uint8Array> {
@@ -43,8 +43,9 @@ function useDescarga() {
 
 async function pdfDe(canciones: Cancion[], nombre: string) {
   const { crearFundas } = await import("@/lib/funda");
-  const [r, ...caratulas] = await Promise.all([recursos(), ...canciones.map((c) => bytes(c.caratulaUrl))]);
-  const pdf = await crearFundas(canciones.map((cancion, i) => ({ cancion, caratula: caratulas[i] })), r);
+  const imprimibles = canciones.filter(esImprimible);
+  const [r, ...caratulas] = await Promise.all([recursos(), ...imprimibles.map((c) => bytes(c.caratulaUrl))]);
+  const pdf = await crearFundas(imprimibles.map((cancion, i) => ({ cancion, caratula: caratulas[i] })), r);
   bajar(pdf, nombre, "application/pdf");
 }
 
@@ -68,9 +69,11 @@ export function DescargarUna({ cancion }: { cancion: Cancion }) {
   };
   return (
     <>
-      <button type="button" className="enlace" disabled={ocupado} onClick={() => descargar(() => pdfDe([cancion], `funda-${cancion.slug}.pdf`))}>
-        {ocupado ? "Preparando…" : "Funda en PDF"}
-      </button>
+      {esImprimible(cancion) && (
+        <button type="button" className="enlace" disabled={ocupado} onClick={() => descargar(() => pdfDe([cancion], `funda-${cancion.slug}.pdf`))}>
+          {ocupado ? "Preparando…" : "Funda en PDF"}
+        </button>
+      )}
       <button type="button" className="enlace" disabled={ocupado} onClick={() => descargar(qr)}>
         QR
       </button>

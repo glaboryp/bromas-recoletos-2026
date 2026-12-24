@@ -72,7 +72,7 @@ Rejilla de carátulas con el título y para quién es cada una. Orden: por fecha
 
 - Se entra con una contraseña compartida.
 - Lista de canciones con editar, borrar, descargar QR (PNG) y descargar PDF. Arriba, "Añadir canción" y "Descargar todas en PDF".
-- Formulario: título, para quién, carátula, letra (obligatorios) y audio (opcional, para poder imprimir la funda antes de tener la canción).
+- Formulario: título, para quién, carátula, letra y audio. Para guardar solo es obligatorio «para quién»; el resto se completa después y el panel dice qué falta. La funda se puede descargar cuando hay título, carátula y letra. Sin título, la dirección sale de «para quién».
 - Borrar pide confirmación y avisa de que el QR impreso dejará de funcionar.
 - Muestra el progreso de subida. Si falla, lo dice y conserva lo escrito.
 

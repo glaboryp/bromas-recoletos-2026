@@ -34,7 +34,7 @@ test("sin sesión no guarda ni borra", async () => {
 });
 
 test("los datos no válidos no llegan al almacén", async () => {
-  expect(await guardar(null, { ...datos, titulo: "" })).toEqual({ ok: false, error: "Falta el título." });
+  expect(await guardar(null, { ...datos, para: "" })).toEqual({ ok: false, error: "Falta para quién es la canción." });
   expect(m.crearCancion).not.toHaveBeenCalled();
 });
 

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { crearSlug, normalizarLetra, ultimasVersiones, validarDatos } from "./canciones";
+import { crearSlug, esImprimible, normalizarLetra, queFalta, ultimasVersiones, validarDatos } from "./canciones";
 
 const blob = "https://abc.public.blob.vercel-storage.com/archivos/";
 const buenos = { titulo: "Siete alarmas", para: "Lucía", letra: "Suena", caratulaUrl: `${blob}a.jpg`, audioUrl: `${blob}a.mp3` };
@@ -30,10 +30,23 @@ test("acepta una canción completa y una sin audio", () => {
   expect(validarDatos({ ...buenos, audioUrl: undefined }, true).ok).toBe(true);
 });
 
-test("la carátula es obligatoria al crear y opcional al editar", () => {
-  const sinArchivos = { titulo: "a", para: "b", letra: "c" };
-  expect(validarDatos(sinArchivos, true)).toEqual({ ok: false, error: "Falta la carátula." });
-  expect(validarDatos(sinArchivos, false).ok).toBe(true);
+test("para crear basta con para quién", () => {
+  expect(validarDatos({ para: "Lucía" }, true)).toEqual({ ok: true, datos: { titulo: "", para: "Lucía", letra: "" } });
+  expect(validarDatos({ titulo: "a", letra: "b" }, true)).toEqual({ ok: false, error: "Falta para quién es la canción." });
+});
+
+test("al editar, lo que no llega se distingue de lo que se vacía", () => {
+  expect(validarDatos({ titulo: "" }, false)).toEqual({ ok: true, datos: { titulo: "" } });
+  expect(validarDatos({ para: " " }, false).ok).toBe(false);
+});
+
+test("dice qué falta y solo se imprime con título, carátula y letra", () => {
+  const cancion = { ...buenos, slug: "a", creadaEn: "" };
+  const vacia = { ...cancion, titulo: "", letra: "", caratulaUrl: null, audioUrl: null };
+  expect(queFalta(cancion)).toEqual([]);
+  expect(queFalta(vacia)).toEqual(["título", "carátula", "letra", "audio"]);
+  expect(esImprimible({ ...cancion, audioUrl: null })).toBe(true);
+  expect(esImprimible({ ...cancion, letra: "" })).toBe(false);
 });
 
 test("junta las tildes sueltas que copian algunos programas", () => {
@@ -43,10 +56,7 @@ test("junta las tildes sueltas que copian algunos programas", () => {
 });
 
 test.each([
-  ["título vacío", { titulo: "  " }],
   ["destinataria vacía", { para: "" }],
-  ["letra vacía", { letra: "\n" }],
-  ["título que no es texto", { titulo: 3 }],
   ["título larguísimo", { titulo: "a".repeat(81) }],
   ["carátula de otro sitio", { caratulaUrl: "https://malo.com/x.jpg" }],
   ["host parecido", { caratulaUrl: "https://public.blob.vercel-storage.com.malo.com/x.jpg" }],
