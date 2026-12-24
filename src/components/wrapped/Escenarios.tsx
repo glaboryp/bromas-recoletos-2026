@@ -462,7 +462,7 @@ export const Libros = ({ cantidad }: { cantidad: number }) => (
         <path d="M152 56H168V72Q160 80 152 72Z" fill="#e3b48c" />
         <path d="M124 118Q122 98 150 98H172Q200 98 198 118Z" fill={TINTA} />
         <path d="M139 34Q139 65 160 65T181 34Q179 15 160 15T139 34Z" fill={PIELES[0]} />
-        <path d="M169 10Q154 30 137 42Q132 9 161 7T185 43Q175 29 169 10Z" fill="#6b3a1e" stroke="none" />
+        <path d="M170 27Q158 38 137 46Q130 9 161 7T185 47Q176 40 170 27Z" fill="#6b3a1e" stroke="none" />
         <path d="M152 47q3 2.5 6 0M164 47q3 2.5 6 0" fill="none" />
         <path d="M157 55q4 2.5 7 0" fill="none" />
         <path d="M160 82Q142 72 122 78V106Q142 100 160 110 178 100 198 106V78Q178 72 160 82Z" fill={GUINDA} />
@@ -493,9 +493,9 @@ export const Tele = ({ rotulo }: { rotulo: string }) => (
         <path d="M151 112H169V131L160 144 151 131Z" fill="#e3b48c" />
         <path d="M146 130 160 146 174 130 180 133 162 158H158L140 133Z" fill="#ffffff" />
         <path d="M139 90Q139 120 160 120T181 90Q179 70 160 70T139 90Z" fill={PIELES[0]} />
-        <path d="M168 66Q152 86 137 98Q133 66 161 63T184 99Q174 84 168 66Z" fill={PELO_NEGRO} />
+        <path d="M169 75Q155 85 137 93Q131 66 161 63T185 98Q175 89 169 75Z" fill={PELO_NEGRO} />
         <path d="M136 92Q130 120 141 140Q132 142 127 136Q125 110 136 92ZM184 92Q190 120 179 140Q188 142 193 136Q195 110 184 92Z" fill={PELO_NEGRO} />
-        <path d="M147 91q4 -3 8 -1M165 90q4 -2 8 1" fill="none" stroke={PELO_NEGRO} strokeWidth="2" strokeLinecap="round" />
+        <path d="M149 93q3 -1.5 6 -0.5M166 92.5q3 -1 6 0.5" fill="none" stroke={PELO_NEGRO} strokeWidth="2" strokeLinecap="round" />
         <path d="M151 96v2.5M169 96v2.5" stroke={TINTA} strokeWidth="4" strokeLinecap="round" />
         <path className={estilos.boca} d="M152 107q8 9 16 0Z" fill={TINTA} />
         <path d="M206 156 190 134" stroke={GUINDA} strokeWidth="14" strokeLinecap="round" />
