@@ -10,7 +10,7 @@ export const FONDOS = {
 export const ICONOS = ["pez", "carne", "pera", "luna", "libro", "guitarra", "volante", "flexo", "nota", "ovillo", "vaso", "gafas", "silla", "microfono", "taladro", "mitra", "estrella"] as const;
 
 // Drawings with nothing to fill in.
-export const SIN_DATOS = ["roscon", "punto", "copas", "coche", "premio", "obras", "metaverso", "coro", "guitarra", "papamovil", "camiseta"] as const;
+export const SIN_DATOS = ["roscon", "punto", "copas", "coche", "premio", "obras", "metaverso", "coro", "guitarra", "papamovil", "camiseta", "tartas"] as const;
 
 export type Fondo = keyof typeof FONDOS;
 export type Icono = (typeof ICONOS)[number];

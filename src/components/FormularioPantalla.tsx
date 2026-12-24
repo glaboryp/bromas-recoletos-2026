@@ -27,6 +27,7 @@ const DIBUJOS: Record<Dibujo["tipo"], string> = {
   guitarra: "Guitarra",
   papamovil: "Papamóvil",
   camiseta: "Camiseta con dos estrellas",
+  tartas: "Tres tartas de 50 años",
 };
 const COLORES: Record<Fondo, string> = { verde: "Verde", blanco: "Blanco", guinda: "Guinda", naranja: "Naranja", tinta: "Oscuro" };
 const NOMBRES_ICONO: Record<Icono, string> = {

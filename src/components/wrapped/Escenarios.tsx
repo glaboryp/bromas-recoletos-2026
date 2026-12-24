@@ -576,3 +576,72 @@ export const Camiseta = () => (
     ))}
   </Lateral>
 );
+
+const Llama = ({ x, y, lado, a }: { x: number; y: number; lado: number; a: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${lado})`}>
+    <g className={estilos.llama} style={variables({ "--a": `${a}s` })}>
+      <path d="M0 0Q-6 -4 -4 -9 -2 -11 0 -17 5 -10 4.5 -5 4 -1 0 0Z" fill={NARANJA} />
+      <path d="M0 -1Q-3 -3 -2 -6L0 -10Q3 -6 2.5 -4 2 -1 0 -1Z" fill={ORO} />
+    </g>
+  </g>
+);
+
+const Tarta = ({ x, escala, bizcocho, crema, a }: { x: number; escala: number; bizcocho: string; crema: string; a: number }) => (
+  <g className={estilos.caer} style={variables({ "--a": `${a}s` })}>
+    <g transform={`translate(${x} 122) scale(${escala})`}>
+      <text y="-63.5" textAnchor="middle" className={estilos.rotulo} fontSize="31" fill={ORO}>
+        50
+      </text>
+      <Llama x={-8.5} y={-84.5} lado={1} a={0} />
+      <Llama x={9} y={-84.5} lado={1} a={-0.2} />
+      <path d="M-19 -60H19V-34H-19Z" fill={bizcocho} />
+      <path d="M-20 -60Q-20 -64 -16 -64H16Q20 -64 20 -60V-53a4 4 0 0 1 -8 0a4 4 0 0 1 -8 2a4 4 0 0 1 -8 -2a4 4 0 0 1 -8 2a4 4 0 0 1 -8 -2Z" fill={crema} />
+      <path d="M-27 -34H27V0H-27Z" fill={bizcocho} />
+      <path d="M-28 -34Q-28 -38 -24 -38H24Q28 -38 28 -34V-28a4 4 0 0 1 -8 0a4 4 0 0 1 -8 2a4 4 0 0 1 -8 -2a4 4 0 0 1 -8 2a4 4 0 0 1 -8 -2a4 4 0 0 1 -8 2a4 4 0 0 1 -8 -2Z" fill={crema} />
+      <path d="M-8 -17v2.5M8 -17v2.5" stroke={TINTA} strokeWidth="3.6" strokeLinecap="round" />
+      <path d="M-6 -9.5q6 6 12 0Z" fill={TINTA} stroke={TINTA} strokeWidth="1.6" strokeLinejoin="round" />
+    </g>
+  </g>
+);
+
+const GLOBOS = [
+  [-170, 44, GUINDA], [-120, 22, ORO], [-70, 50, VERDE], [-20, 26, AZUL], [30, 48, NARANJA], [76, 22, GUINDA], [122, 40, ORO],
+  [160, 26, AZUL], [242, 24, GUINDA], [276, 34, NARANJA], [350, 24, VERDE], [396, 48, ORO], [440, 24, GUINDA], [490, 46, AZUL], [540, 26, NARANJA], [585, 50, VERDE],
+] as const;
+
+export const Tartas = () => (
+  <Escenario>
+    {GLOBOS.map(([x, y, color], i) => (
+      <g key={x} className={estilos.globo} style={variables({ "--a": `${0.2 + (i % 5) * 0.25}s` })}>
+        <path d={`M${x} ${y + 15}q-5 16 1 30t-1 34`} fill="none" stroke="#ffffff" strokeWidth="1" />
+        <path d={`M${x - 3} ${y + 17}l3 -5 3 5Z`} fill={color} />
+        <ellipse cx={x} cy={y} rx="11" ry="14" fill={color} />
+        <path d={`M${x - 6} ${y - 2}q0 -7 5 -8`} fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    ))}
+    <path d="M-200 122H600V140H-200Z" fill={VERDE} />
+    {[[62, NARANJA, GUINDA], [104, ROSA, VERDE], [-60, AZUL, ORO], [-130, ORO, GUINDA], [400, ROSA, GUINDA], [470, NARANJA, VERDE], [550, AZUL, GUINDA]].map(([x, caja, lazo]) => (
+      <g key={x} transform={`translate(${x} 122)`}>
+        <path d="M-14 -22H14V0H-14Z" fill={caja as string} />
+        <path d="M-3 -22H3V0H-3ZM-16 -27H16V-20H-16Z" fill={lazo as string} />
+        <path d="M0 -27q-12 -12 -13 -4t13 4q12 -12 13 -4t-13 4" fill="none" stroke={lazo as string} strokeWidth="3" />
+      </g>
+    ))}
+    <Tarta x={200} escala={0.96} bizcocho={ROSA} crema="#ffffff" a={0.3} />
+    <Tarta x={159} escala={0.5} bizcocho={ORO} crema={GUINDA} a={1.5} />
+    <Tarta x={241} escala={0.5} bizcocho={AZUL} crema="#ffffff" a={1.8} />
+    <g transform="translate(312 122)">
+      <g className={estilos.temblor}>
+        <path d="M5 -51q20 -2 19 20v14" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+        <path d="M20 -18h8l3 10H17Z" fill="#ffffff" />
+        <path d="M-6 -56H6V-46H-6ZM-6 -56 -14 -60" fill="#ffffff" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+        <path d="M-14 -34Q-14 -47 0 -47T14 -34V0H-14Z" fill={GUINDA} />
+        <circle cx="-5" cy="-30" r="4" fill="#ffffff" />
+        <circle cx="6" cy="-30" r="4" fill="#ffffff" />
+        <circle cx="-6.2" cy="-30.5" r="1.8" fill={TINTA} />
+        <circle cx="4.8" cy="-30.5" r="1.8" fill={TINTA} />
+        <path d="M-5 -18q2.5 -3 5 0t5 0" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+      </g>
+    </g>
+  </Escenario>
+);
