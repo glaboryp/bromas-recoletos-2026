@@ -77,7 +77,7 @@ Todas tienen:
 - **Frase:** obligatoria, hasta 90 caracteres. Es el titular y lleva dentro el nombre y la cifra.
 - **Giro:** opcional, hasta 60. Segunda parte del titular, aparece cuando el dibujo llega a su momento.
 - **Remate:** opcional, hasta 110. Texto pequeño, aparece al final.
-- **De quién es:** una o varias protagonistas, elegidas entre las canciones que existen. Solo sirve para saber quién falta. No se enseña en la página. Aparecer en una clasificación no cuenta: cada persona tiene al menos una pantalla propia, y las de grupo son un extra.
+- **De quién es:** sus protagonistas, elegidas entre las canciones que existen. En las de grupo se deja vacío. Solo sirve para saber quién falta. No se enseña en la página. Aparecer en una clasificación no cuenta: cada persona tiene al menos una pantalla propia, y las de grupo son un extra.
 - **Dibujo:** uno del catálogo.
 - **Color de fondo:** uno de cinco: verde, blanco, guinda, naranja y tinta. El color del texto sale del fondo, siempre con contraste AA.
 
