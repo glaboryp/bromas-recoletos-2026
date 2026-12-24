@@ -25,10 +25,11 @@
 }
 
 .textos h1 {
-  font-size: calc(12.6 * var(--u));
+  font-size: calc(12.6 * var(--u) * var(--escala));
 }
 
 .giro {
+  display: block;
   animation: ver 0.5s var(--giro) both;
 }
 
@@ -63,7 +64,7 @@
   }
 
   .textos h1 {
-    font-size: calc(6 * var(--u));
+    font-size: calc(6 * var(--u) * var(--escala));
   }
 
   .remate {
@@ -76,7 +77,7 @@
   }
 }
 
-.quieta * {
+.marco[data-quieta="true"] * {
   animation: none !important;
 }
 

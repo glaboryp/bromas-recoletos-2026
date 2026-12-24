@@ -8,9 +8,321 @@
   animation: girar 60s linear infinite;
 }
 
+.monton,
+.lunas {
+  --detalle: var(--fondo);
+  color: var(--acento);
+}
+
+.monton span,
+.lunas span {
+  animation: ver 0.2s var(--a) both;
+}
+
+.monton {
+  position: absolute;
+  inset: 0;
+  bottom: calc(9 * var(--u));
+  margin-block: auto;
+  display: grid;
+  grid-template-rows: repeat(var(--columnas), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columnas), minmax(0, 1fr));
+  gap: calc(14 * var(--u) / (var(--columnas) + 1));
+  aspect-ratio: 1;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.monton svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.bufandas,
+.discos {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding: 0;
+  list-style: none;
+}
+
+.bufandas {
+  gap: calc(4.5 * var(--u));
+  margin: 0 calc(50% - 50cqw);
+  padding-bottom: calc(9 * var(--u));
+}
+
+.bufandas li {
+  --fleco: calc(5 * var(--u));
+  --tira: calc(3 * var(--u));
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(2.5 * var(--u));
+  width: calc(var(--ancho) - var(--fleco));
+  height: calc(15 * var(--u));
+  padding: 0 calc(4.5 * var(--tira)) 0 calc(7 * var(--u));
+  background: linear-gradient(
+      90deg,
+      transparent calc(100% - 4 * var(--tira)),
+      var(--letra) 0 calc(100% - 3 * var(--tira)),
+      transparent 0 calc(100% - 2 * var(--tira)),
+      var(--letra) 0 calc(100% - var(--tira)),
+      transparent 0
+    )
+    var(--lana);
+  color: var(--letra);
+  font-size: calc(5.4 * var(--u));
+  line-height: 1;
+  animation: desenrollar 1s var(--a) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bufandas li::after {
+  position: absolute;
+  top: 4%;
+  bottom: 4%;
+  left: 100%;
+  width: var(--fleco);
+  background: repeating-linear-gradient(var(--lana) 0 8%, transparent 0 16%);
+  content: "";
+}
+
+.bufandas b,
+.discos b {
+  font-family: var(--titulo), sans-serif;
+  font-weight: 400;
+}
+
+.bufandas span {
+  white-space: nowrap;
+}
+
+.bufandas[data-largas="true"] li {
+  flex-direction: column;
+  align-items: start;
+  justify-content: center;
+  gap: calc(0.6 * var(--u));
+  font-size: calc(3.9 * var(--u));
+}
+
+.discos {
+  gap: calc(6 * var(--u));
+  padding-bottom: calc(9 * var(--u));
+}
+
+.discos li {
+  display: flex;
+  flex: 0 1 calc(34 * var(--u));
+  align-items: center;
+  gap: calc(17 * var(--u));
+  min-height: 0;
+  animation: entrar 0.7s var(--a) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.discos p {
+  min-width: 0;
+  font-size: calc(5.6 * var(--u));
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.discos b {
+  display: block;
+  font-size: calc(11 * var(--u));
+  line-height: 1;
+}
+
+.funda {
+  position: relative;
+  flex: none;
+  height: 100%;
+  aspect-ratio: 1;
+}
+
+.funda div {
+  position: relative;
+  height: 100%;
+  padding: 10%;
+  background: var(--funda);
+  color: var(--icono);
+}
+
+.funda svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.disco {
+  position: absolute;
+  top: 4%;
+  left: 46%;
+  width: 92%;
+  height: auto;
+  animation: sacar 0.8s calc(var(--a) + 0.4s) cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.punto {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tejido,
+.deshecho {
+  fill: var(--acento);
+  animation: ver 0.08s var(--a) both;
+}
+
+.deshecho {
+  animation:
+    ver 0.08s var(--a) both,
+    quitar 0.06s var(--b) forwards;
+}
+
+.hilo {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation:
+    hilo 1.35s 2.9s linear both,
+    ver 0.01s 2.9s both;
+}
+
+.aguja {
+  fill: #c98232;
+  stroke: #c98232;
+  stroke-width: 6;
+  stroke-linecap: round;
+  animation: bajar 1.35s 2.9s steps(9) both;
+}
+
+.noche {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: calc(5 * var(--u));
+  height: 100%;
+  padding-bottom: calc(9 * var(--u));
+}
+
+.lunas {
+  display: grid;
+  grid-template-rows: repeat(var(--filas), minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: calc(2.2 * var(--u));
+  aspect-ratio: 12 / var(--filas);
+  min-height: 0;
+}
+
+.lunas svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.colchon {
+  display: block;
+  flex: none;
+  width: calc(86 * var(--u));
+}
+
+.aire {
+  transform: scaleY(0.42);
+  transform-origin: 50% 94px;
+  animation: desinflar 3.2s 0.3s ease-in-out both;
+}
+
+.aire rect {
+  fill: #5aa9e6;
+  stroke: #04302a;
+  stroke-width: 2.5;
+}
+
+.aire .base {
+  fill: #3d86c4;
+}
+
+.aire .almohada {
+  fill: #ffffff;
+}
+
+.valvula {
+  fill: none;
+  stroke: #3d86c4;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
 @keyframes girar {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@keyframes ver {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes quitar {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes bajar {
+  from {
+    transform: translateY(-153px);
+  }
+}
+
+@keyframes hilo {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+
+@keyframes desenrollar {
+  from {
+    clip-path: inset(-20% 100% -20% 0);
+  }
+
+  to {
+    clip-path: inset(-20% -20% -20% 0);
+  }
+}
+
+@keyframes entrar {
+  from {
+    transform: translateX(110cqw);
+  }
+}
+
+@keyframes sacar {
+  from {
+    transform: translateX(-46%) rotate(-160deg);
+  }
+}
+
+@keyframes desinflar {
+  0% {
+    transform: none;
+  }
+
+  60% {
+    transform: scaleY(0.62);
+  }
+
+  75% {
+    transform: scaleY(0.66);
   }
 }
 
@@ -19,5 +331,80 @@
     top: calc(-10 * var(--u));
     left: calc(2 * var(--u));
     width: calc(62 * var(--u));
+  }
+
+  .monton {
+    top: 50%;
+    bottom: auto;
+    margin: 0;
+    left: 50%;
+    height: calc(42 * var(--u));
+    transform: translate(-50%, -50%);
+    gap: calc(8 * var(--u) / (var(--columnas) + 1));
+  }
+
+  .bufandas {
+    gap: calc(1.9 * var(--u));
+    margin: 0 calc(-5 * var(--u)) 0 0;
+    padding: 0;
+  }
+
+  .bufandas li {
+    --fleco: calc(2.2 * var(--u));
+    --tira: calc(1.3 * var(--u));
+    gap: calc(1.2 * var(--u));
+    height: calc(7 * var(--u));
+    padding-left: calc(2 * var(--u));
+    font-size: calc(2.6 * var(--u));
+  }
+
+  .bufandas[data-largas="true"] li {
+    gap: calc(0.3 * var(--u));
+    font-size: calc(2.1 * var(--u));
+  }
+
+  .discos {
+    gap: calc(2 * var(--u));
+    padding: 0;
+  }
+
+  .discos li {
+    flex-basis: calc(13.4 * var(--u));
+    gap: calc(8.5 * var(--u));
+  }
+
+  .discos p {
+    font-size: calc(2.7 * var(--u));
+  }
+
+  .discos b {
+    font-size: calc(4.6 * var(--u));
+  }
+
+  .noche {
+    justify-content: center;
+    gap: calc(3.4 * var(--u));
+    padding: 0;
+  }
+
+  .lunas {
+    grid-template-rows: repeat(var(--filas-tele), minmax(0, 1fr));
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+    gap: calc(1.1 * var(--u));
+    aspect-ratio: 16 / var(--filas-tele);
+  }
+
+  .colchon {
+    width: calc(42 * var(--u));
+  }
+}
+
+[data-quieta="true"] .deshecho {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deshecho {
+    opacity: 0;
   }
 }
