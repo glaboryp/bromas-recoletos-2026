@@ -20,6 +20,7 @@ const COLORES: Record<Fondo, string> = { verde: "Verde", blanco: "Blanco", guind
 const NOMBRES_ICONO: Record<Icono, string> = {
   pez: "Pez", carne: "Carne", pera: "Pera", luna: "Luna", libro: "Libro",
   guitarra: "Guitarra", volante: "Volante", flexo: "Flexo", nota: "Nota musical", ovillo: "Ovillo",
+  vaso: "Vaso", gafas: "Gafas de sol", silla: "Silla", microfono: "Micrófono", taladro: "Taladro", mitra: "Mitra", estrella: "Estrella",
 };
 
 // Keeps what was typed for every drawing, so switching between them loses nothing.

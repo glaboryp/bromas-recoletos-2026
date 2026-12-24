@@ -19,7 +19,7 @@ const encendidos = (cuantos: number, icono: ReactNode) =>
 function Monton({ icono, cantidad }: De<"monton">) {
   const columnas = Math.ceil(Math.sqrt(cantidad));
   return (
-    <div className={estilos.monton} style={variables({ "--columnas": columnas })} aria-hidden="true">
+    <div className={estilos.monton} style={variables({ "--columnas": columnas, "--vacias": columnas - Math.ceil(cantidad / columnas) })} aria-hidden="true">
       {encendidos(cantidad, <IconoWrapped icono={icono} />)}
     </div>
   );

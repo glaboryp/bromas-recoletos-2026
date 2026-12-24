@@ -68,11 +68,12 @@ Pantallas en este orden: portada, las del panel y cierre. La portada y el cierre
 
 **Movimiento:** al entrar en una pantalla su dibujo se anima una vez, en menos de 5 segundos, y se queda quieto en su estado final. Se puede avanzar sin esperar. Al volver atrás se repite. La excepción es el roscón, que gira despacio sin parar, para que la portada no esté muerta mientras la gente se sienta. Con `prefers-reduced-motion` no se mueve nada y aparece directamente el estado final.
 
-**Música:** un ritmo suave y constante de fondo, sintetizado en código, sin archivos ni derechos de terceros. Lo pidió la usuaria al aprobar el plan, y no debe molestar.
+**Música:** cuatro ritmos suaves y constantes de fondo, sintetizados en código, sin archivos ni derechos de terceros. Lo pidió la usuaria al aprobar el plan, y no debe molestar.
 
 - Empieza al pasar de la portada, porque los navegadores no dejan sonar nada antes de un toque o una tecla. Entra poco a poco.
 - Un botón con un altavoz, siempre visible, la quita y la pone; en el teclado, la `M`. El dispositivo recuerda la elección.
-- Se repite sin corte audible. Se para al salir de la página o al dejar la pestaña en segundo plano.
+- Cambia cada cuatro pantallas, con un fundido, y después de la cuarta vuelve a la primera. Todas suenan igual de fuerte.
+- Cada una se repite sin corte audible. Se para al salir de la página o al dejar la pestaña en segundo plano.
 - Si el navegador no puede sonar, el Wrapped funciona igual en silencio.
 
 **Sin pantallas:** muestra «Todavía no hay nada que contar.» y la portada de la web no enlaza al Wrapped. En cuanto hay una, la portada enseña el enlace «Ver el Wrapped», sin ocultarlo hasta el día 6, igual que con las canciones.
@@ -101,7 +102,7 @@ Catálogo de dibujos:
 
 La longitud de cada bufanda sale de su puesto, no de la cifra, porque la cifra es texto libre («1.312 h»).
 
-**Iconos** para Montón y Discos: pez, carne, pera, luna, libro, guitarra, volante, flexo, nota musical y ovillo. Se añaden más en código cuando el contenido lo pida, cinco como mucho.
+**Iconos** para Montón y Discos: pez, carne, pera, luna, libro, guitarra, volante, flexo, nota musical, ovillo, vaso, gafas de sol, silla, micrófono, taladro, mitra y estrella. Se añaden más en código cuando el contenido lo pida.
 
 Para una persona nueva basta casi siempre con Montón. Un dibujo especial nuevo se hace solo si el dato lo pide y queda tiempo.
 
@@ -147,7 +148,7 @@ Lo escribe el asistente y lo aprueba la usuaria, en este orden:
 1. Con las ideas que va dando la usuaria.
 2. Para quien no tenga idea, cuando estén las letras subidas: se leen y se propone un dato por persona.
 3. La usuaria aprueba o cambia cada texto. Los borradores se guardan fuera del repositorio.
-4. El asistente mete lo aprobado desde el panel ya publicado, como haría cualquiera. Después se retoca allí.
+4. El asistente mete los textos, validados con las mismas reglas que el panel. Después se retocan allí.
 
 Los textos del boceto son ejemplos y también tienen que aprobarse.
 

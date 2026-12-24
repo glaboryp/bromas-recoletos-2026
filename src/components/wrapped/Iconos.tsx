@@ -74,6 +74,48 @@ const TRAZOS: Record<Icono, ReactNode> = {
       <path d="M66 76q-6 15 7 15t18 -5" {...grueso} strokeWidth={6} />
     </>
   ),
+  vaso: (
+    <>
+      <path d="M17 9H83L75 87Q74 93 68 93H32Q26 93 25 87Z" />
+      <path d="M29 36q10 -8 21 0t21 0M35 54 37 78" {...fino} />
+    </>
+  ),
+  gafas: (
+    <>
+      <path d="M44 40Q50 34 56 40M8 36 3 30M92 36 97 30" {...grueso} strokeWidth={6} />
+      <rect x="6" y="30" width="39" height="38" rx="15" />
+      <rect x="55" y="30" width="39" height="38" rx="15" />
+      <path d="M16 48q1 -8 9 -9M65 48q1 -8 9 -9" {...fino} />
+    </>
+  ),
+  silla: (
+    <>
+      <path d="M28 10V92M74 60V92M28 74H74" {...grueso} strokeWidth={8} />
+      <path d="M24 14Q38 12 38 24V44H24ZM24 48H72Q80 48 80 56V62H24Z" />
+    </>
+  ),
+  microfono: (
+    <>
+      <rect x="33" y="6" width="34" height="56" rx="17" />
+      <path d="M19 44v3a31 31 0 0 0 62 0v-3M50 78V92M31 92H69" {...grueso} strokeWidth={8} />
+      <path d="M42 23H58M42 34H58M42 45H58" {...fino} />
+    </>
+  ),
+  taladro: (
+    <>
+      <path d="M14 18H64V52H46L42 80H48V92H14V80H18L22 52H14Q8 52 8 46V24Q8 18 14 18Z" />
+      <path d="M67 24H78V46H67Z" />
+      <path d="M78 35H96" {...grueso} strokeWidth={6} />
+      <path d="M20 29V41M29 29V41M38 29V41" {...fino} />
+    </>
+  ),
+  mitra: (
+    <>
+      <path d="M50 5C68 20 82 40 80 62L77 92H23L20 62C18 40 32 20 50 5Z" />
+      <path d="M50 27V64M37 42H63M24 77H76" {...fino} strokeWidth={5} />
+    </>
+  ),
+  estrella: <path d="M50 6 62 36 94 38 69 58 77 89 50 72 23 89 31 58 6 38 38 36Z" stroke="currentColor" strokeWidth="5" strokeLinejoin="round" />,
 };
 
 export const IconoWrapped = ({ icono }: { icono: Icono }) => (

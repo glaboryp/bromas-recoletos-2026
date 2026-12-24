@@ -339,7 +339,7 @@
     margin: 0;
     left: 50%;
     height: calc(42 * var(--u));
-    transform: translate(-50%, -50%);
+    transform: translate(-50%, calc(-50% + 21 * var(--u) * var(--vacias) / var(--columnas)));
     gap: calc(8 * var(--u) / (var(--columnas) + 1));
   }
 

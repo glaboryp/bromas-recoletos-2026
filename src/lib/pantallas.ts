@@ -7,7 +7,7 @@ export const FONDOS = {
   naranja: { fondo: "#ff9d2e", texto: "#04302a", acento: "#04302a" },
   tinta: { fondo: "#04302a", texto: "#ffffff", acento: "#ffcf6b" },
 };
-export const ICONOS = ["pez", "carne", "pera", "luna", "libro", "guitarra", "volante", "flexo", "nota", "ovillo"] as const;
+export const ICONOS = ["pez", "carne", "pera", "luna", "libro", "guitarra", "volante", "flexo", "nota", "ovillo", "vaso", "gafas", "silla", "microfono", "taladro", "mitra", "estrella"] as const;
 
 export type Fondo = keyof typeof FONDOS;
 export type Icono = (typeof ICONOS)[number];
