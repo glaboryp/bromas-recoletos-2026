@@ -1,0 +1,133 @@
+import { beforeEach, expect, test, vi } from "vitest";
+
+const HOST = "https://abc.public.blob.vercel-storage.com/";
+const { nube, llamadas, fallos } = vi.hoisted(() => ({
+  nube: new Map<string, string>(),
+  llamadas: [] as string[],
+  fallos: { put: false, del: false },
+}));
+
+vi.mock("@vercel/blob", () => ({
+  put: async (pathname: string, cuerpo: string) => {
+    if (fallos.put) throw new Error("sin red");
+    llamadas.push(`put ${pathname}`);
+    nube.set(pathname, cuerpo);
+    return { url: HOST + pathname, pathname };
+  },
+  del: async (urls: string[]) => {
+    if (fallos.del) throw new Error("sin red");
+    for (const url of urls) {
+      llamadas.push(`del ${url.replace(HOST, "")}`);
+      nube.delete(url.replace(HOST, ""));
+    }
+  },
+  head: async (url: string) => {
+    const pathname = url.replace(HOST, "");
+    if (!nube.has(pathname)) throw new Error("no existe");
+    return { url, pathname };
+  },
+  list: async ({ prefix, cursor }: { prefix: string; cursor?: string }) => {
+    const todas = [...nube.keys()].filter((p) => p.startsWith(prefix)).sort();
+    const i = Number(cursor ?? 0);
+    return {
+      blobs: todas.slice(i, i + 2).map((pathname) => ({ pathname, url: HOST + pathname })),
+      hasMore: i + 2 < todas.length,
+      cursor: String(i + 2),
+    };
+  },
+}));
+
+import { borrarCancion, crearCancion, editarCancion, listarCanciones, obtenerCancion } from "./almacen";
+
+const archivo = (nombre: string) => {
+  nube.set(`dev/archivos/${nombre}`, "x");
+  return `${HOST}dev/archivos/${nombre}`;
+};
+const datos = (n = "1") => ({
+  titulo: "Siete alarmas",
+  para: "Lucía",
+  letra: "Suena",
+  caratulaUrl: archivo(`${n}.jpg`),
+  audioUrl: archivo(`${n}.mp3`),
+});
+
+beforeEach(() => {
+  nube.clear();
+  llamadas.length = 0;
+  fallos.put = fallos.del = false;
+  vi.useFakeTimers({ now: 1000 });
+  vi.stubGlobal("fetch", async (url: string) => new Response(nube.get(url.replace(HOST, ""))));
+});
+
+test("crear y listar, en orden de creación y con varias páginas de resultados", async () => {
+  for (const n of ["1", "2", "3"]) {
+    await crearCancion({ ...datos(n), titulo: `Canción ${4 - Number(n)}` });
+    vi.advanceTimersByTime(10);
+  }
+  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["cancion-3", "cancion-2", "cancion-1"]);
+});
+
+test("dos canciones con el mismo título no se pisan", async () => {
+  await crearCancion(datos("1"));
+  expect((await crearCancion(datos("2"))).slug).toBe("siete-alarmas-2");
+  expect(await listarCanciones()).toHaveLength(2);
+});
+
+test("editar conserva slug y fecha aunque cambie el título", async () => {
+  const antes = await crearCancion(datos());
+  vi.advanceTimersByTime(10);
+  await editarCancion(antes.slug, { ...datos(), titulo: "Otro" });
+  expect(await obtenerCancion(antes.slug)).toEqual({ ...antes, titulo: "Otro" });
+});
+
+test("editar escribe la versión nueva antes de borrar la anterior y respeta los archivos", async () => {
+  const { slug } = await crearCancion(datos());
+  llamadas.length = 0;
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, datos());
+  expect(llamadas).toEqual([`put dev/canciones/${slug}/1010.json`, `del dev/canciones/${slug}/1000.json`]);
+});
+
+test("editar con carátula nueva borra solo la antigua", async () => {
+  const { slug } = await crearCancion(datos());
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { ...datos(), caratulaUrl: archivo("nueva.jpg") });
+  expect([...nube.keys()].filter((p) => p.includes("archivos")).sort()).toEqual(["dev/archivos/1.mp3", "dev/archivos/nueva.jpg"]);
+});
+
+test("si falla la escritura no se borra nada", async () => {
+  const antes = await crearCancion(datos());
+  vi.advanceTimersByTime(10);
+  fallos.put = true;
+  await expect(editarCancion(antes.slug, { ...datos(), titulo: "Otro" })).rejects.toThrow();
+  expect(await obtenerCancion(antes.slug)).toEqual(antes);
+});
+
+test("si falla la limpieza, el cambio queda guardado", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const { slug } = await crearCancion(datos());
+  vi.advanceTimersByTime(10);
+  fallos.del = true;
+  await editarCancion(slug, { ...datos(), titulo: "Otro" });
+  expect((await obtenerCancion(slug))?.titulo).toBe("Otro");
+});
+
+test("borrar elimina todas las versiones y sus archivos", async () => {
+  const { slug } = await crearCancion(datos("1"));
+  await crearCancion({ ...datos("2"), titulo: "Queda" });
+  nube.set(`dev/canciones/${slug}/900.json`, "{}");
+  await borrarCancion(slug);
+  expect([...nube.keys()].sort()).toEqual(["dev/archivos/2.jpg", "dev/archivos/2.mp3", "dev/canciones/queda/1000.json"]);
+});
+
+test("rechaza archivos que no están en este almacén", async () => {
+  await expect(crearCancion({ ...datos(), audioUrl: `${HOST}dev/archivos/no-esta.mp3` })).rejects.toThrow();
+  nube.set("otra-cosa.jpg", "x");
+  await expect(crearCancion({ ...datos(), caratulaUrl: `${HOST}otra-cosa.jpg` })).rejects.toThrow();
+  expect(await listarCanciones()).toEqual([]);
+});
+
+test("un slug desconocido o con caracteres raros no encuentra nada", async () => {
+  expect(await obtenerCancion("nada")).toBeNull();
+  expect(await obtenerCancion("../archivos")).toBeNull();
+});
