@@ -46,6 +46,15 @@ const SE_CONFUNDEN: Record<Fondo, string[]> = {
 
 export const coloresBufanda = (fondo: Fondo) => BUFANDAS.filter((b) => !SE_CONFUNDEN[fondo].includes(b.fondo)).slice(0, 5);
 
+const FUNDAS = [
+  { funda: "#00b597", icono: "#ffffff", detalle: "#04302a" },
+  { funda: "#ffd9df", icono: "#c81d33", detalle: "#ffffff" },
+  { funda: "#04302a", icono: "#b7d84b", detalle: "#04302a" },
+];
+const FUNDA_DE_REPUESTO = { funda: "#ff9d2e", icono: "#04302a", detalle: "#ff9d2e" };
+
+export const coloresFunda = (fondo: Fondo) => FUNDAS.map((f) => (f.funda === FONDOS[fondo].fondo ? FUNDA_DE_REPUESTO : f));
+
 const texto = (v: unknown) => (typeof v === "string" ? v.normalize("NFC").trim() : "");
 const objeto = (v: unknown) => (v ?? {}) as Record<string, unknown>;
 const lista = (v: unknown) => (Array.isArray(v) ? v.map(objeto) : []);

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Cancion } from "./canciones";
-import { colocar, coloresBufanda, escalaTitular, type Fondo, FONDOS, ordenar, type Pantalla, quienFalta, SIN_DATOS, validarPantalla } from "./pantallas";
+import { colocar, coloresBufanda, coloresFunda, escalaTitular, type Fondo, FONDOS, ordenar, type Pantalla, quienFalta, SIN_DATOS, validarPantalla } from "./pantallas";
 
 const buena = {
   frase: "Lucía ha leído 94 libros",
@@ -154,4 +154,13 @@ test.each(Object.keys(FONDOS) as Fondo[])("sobre %s se lee el texto y se disting
 
 test("sobre guinda la primera bufanda es blanca", () => {
   expect(coloresBufanda("guinda")[0].fondo).toBe("#ffffff");
+});
+
+test.each(Object.keys(FONDOS) as Fondo[])("sobre %s se ven las tres fundas, y el icono sobre cada una", (nombre) => {
+  const fundas = coloresFunda(nombre);
+  expect(new Set(fundas.map((f) => f.funda)).size).toBe(3);
+  for (const { funda, icono } of fundas) {
+    expect(contraste(funda, FONDOS[nombre].fondo)).toBeGreaterThanOrEqual(1.25);
+    expect(contraste(funda, icono)).toBeGreaterThanOrEqual(2.5);
+  }
 });

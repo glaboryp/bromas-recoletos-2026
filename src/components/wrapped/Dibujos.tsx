@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
-import { coloresBufanda, type Dibujo as DatosDibujo, type Fondo } from "@/lib/pantallas";
+import { coloresBufanda, coloresFunda, type Dibujo as DatosDibujo, type Fondo } from "@/lib/pantallas";
 import { Contador } from "./Contador";
 import estilos from "./Dibujos.module.css";
 import { Camiseta, Coche, Copas, Coro, Guitarra, Libros, Metaverso, Obras, Papamovil, Premio, Tele } from "./Escenarios";
@@ -52,24 +52,18 @@ function Bufandas({ filas, fondo }: De<"bufandas"> & { fondo: Fondo }) {
   );
 }
 
-const FUNDAS = [
-  { "--funda": "#00b597", "--icono": "#ffffff", "--detalle": "#04302a" },
-  { "--funda": "#ffd9df", "--icono": "#c81d33", "--detalle": "#ffffff" },
-  { "--funda": "#04302a", "--icono": "#b7d84b", "--detalle": "#04302a" },
-];
-
-const Discos = ({ discos }: De<"discos">) => (
+const Discos = ({ discos, fondo }: De<"discos"> & { fondo: Fondo }) => (
   <ol className={estilos.discos}>
-    {discos.map(({ icono, nombre }, i) => (
-      <li key={i} style={variables({ ...FUNDAS[i], "--a": `${0.1 + (2 - i) * 0.55}s` })}>
+    {coloresFunda(fondo).map(({ funda, icono: tinta, detalle }, i) => (
+      <li key={i} style={variables({ "--funda": funda, "--icono": tinta, "--detalle": detalle, "--a": `${0.1 + (2 - i) * 0.55}s` })}>
         <div className={estilos.funda}>
           <Roscon className={estilos.disco} />
           <div>
-            <IconoWrapped icono={icono} />
+            <IconoWrapped icono={discos[i].icono} />
           </div>
         </div>
         <p>
-          <b>{i + 1}</b> {nombre}
+          <b>{i + 1}</b> {discos[i].nombre}
         </p>
       </li>
     ))}
@@ -131,7 +125,7 @@ export function Dibujo({ dibujo, fondo, quieta }: { dibujo: DatosDibujo; fondo: 
     case "bufandas":
       return <Bufandas {...dibujo} fondo={fondo} />;
     case "discos":
-      return <Discos {...dibujo} />;
+      return <Discos {...dibujo} fondo={fondo} />;
     case "punto":
       return <Punto />;
     case "colchon":
