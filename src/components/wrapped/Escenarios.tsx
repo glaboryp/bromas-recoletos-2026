@@ -10,6 +10,7 @@ const VERDE = "#00b597";
 const ORO = "#ffcf6b";
 const ROSA = "#ffd9df";
 const AZUL = "#5aa9e6";
+const PELO_NEGRO = "#15110f";
 const PIELES = ["#f4c9a4", "#d99a6c", "#8f5a3c"];
 
 /* Wide scenes. Phones only see the middle 100 units, so what matters goes there and the sides are extra. */
@@ -453,11 +454,12 @@ export const Libros = ({ cantidad }: { cantidad: number }) => (
     </g>
     <g className={estilos.botar}>
       <g stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M128 118Q126 66 160 64T192 118Z" fill={NARANJA} />
+        <path d="M134 84Q124 64 132 34Q136 6 162 6T189 36Q196 64 186 84Q160 92 134 84Z" fill="#6b3a1e" />
+        <path d="M128 118Q126 74 150 72H170Q194 74 192 118Z" fill={NARANJA} />
+        <path d="M152 56H168V72Q160 80 152 72Z" fill="#e3b48c" />
         <path d="M124 118Q122 98 150 98H172Q200 98 198 118Z" fill={TINTA} />
-        <path d="M131 40Q128 8 160 8T189 40Q194 62 186 66H134Q126 60 131 40Z" fill="#6b3a1e" />
-        <circle cx="160" cy="42" r="21" fill={PIELES[0]} />
-        <path d="M139 38Q143 20 160 21T181 38Q168 30 139 38Z" fill="#6b3a1e" />
+        <path d="M139 34Q139 65 160 65T181 34Q179 15 160 15T139 34Z" fill={PIELES[0]} />
+        <path d="M169 10Q154 30 137 42Q132 9 161 7T185 43Q175 29 169 10Z" fill="#6b3a1e" stroke="none" />
         <path d="M152 47q3 2.5 6 0M164 47q3 2.5 6 0" fill="none" />
         <path d="M157 55q4 2.5 7 0" fill="none" />
         <path d="M160 82Q142 72 122 78V106Q142 100 160 110 178 100 198 106V78Q178 72 160 82Z" fill={GUINDA} />
@@ -483,11 +485,14 @@ export const Tele = ({ rotulo }: { rotulo: string }) => (
       <g className={estilos.encender}>
         <rect x="30" y="50" width="260" height="154" fill={AZUL} />
         <path d="M30 150V104H52V84H72V112H92V70H110V120H214V92H232V76H252V108H272V96H290V150Z" fill="#3d86c4" />
-        <path d="M112 176Q112 124 160 122T208 176V204H112Z" fill={GUINDA} />
-        <path d="M148 124 160 142 172 124Z" fill="#ffffff" />
-        <path d="M128 92Q124 56 160 56T192 92Q196 124 184 128H136Q124 122 128 92Z" fill={TINTA} />
-        <circle cx="160" cy="96" r="24" fill={PIELES[0]} />
-        <path d="M136 92Q142 70 160 71T184 92Q168 82 136 92Z" fill={TINTA} />
+        <path d="M133 140Q124 120 131 92Q134 62 162 62T190 94Q195 120 187 140Q160 150 133 140Z" fill={PELO_NEGRO} />
+        <path d="M112 178Q112 134 146 130H174Q208 134 208 178V204H112Z" fill={GUINDA} />
+        <path d="M151 112H169V131L160 144 151 131Z" fill="#e3b48c" />
+        <path d="M146 130 160 146 174 130 180 133 162 158H158L140 133Z" fill="#ffffff" />
+        <path d="M139 90Q139 120 160 120T181 90Q179 70 160 70T139 90Z" fill={PIELES[0]} />
+        <path d="M168 66Q152 86 137 98Q133 66 161 63T184 99Q174 84 168 66Z" fill={PELO_NEGRO} />
+        <path d="M136 92Q130 120 141 140Q132 142 127 136Q125 110 136 92ZM184 92Q190 120 179 140Q188 142 193 136Q195 110 184 92Z" fill={PELO_NEGRO} />
+        <path d="M147 91q4 -3 8 -1M165 90q4 -2 8 1" fill="none" stroke={PELO_NEGRO} strokeWidth="2" strokeLinecap="round" />
         <path d="M151 96v2.5M169 96v2.5" stroke={TINTA} strokeWidth="4" strokeLinecap="round" />
         <path className={estilos.boca} d="M152 107q8 9 16 0Z" fill={TINTA} />
         <path d="M206 156 190 134" stroke={GUINDA} strokeWidth="14" strokeLinecap="round" />
