@@ -1,0 +1,23 @@
+.roscon {
+  position: absolute;
+  top: 0;
+  left: calc(4 * var(--u));
+  width: calc(150 * var(--u));
+  max-width: none;
+  height: auto;
+  animation: girar 60s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@container (min-aspect-ratio: 1 / 1) {
+  .roscon {
+    top: calc(-10 * var(--u));
+    left: calc(2 * var(--u));
+    width: calc(62 * var(--u));
+  }
+}

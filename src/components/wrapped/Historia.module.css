@@ -1,0 +1,108 @@
+.historia {
+  --margen-u: min(7vw, 3.5dvh);
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  overflow: hidden;
+  user-select: none;
+}
+
+.escena {
+  height: 100%;
+}
+
+.rayas {
+  position: absolute;
+  top: calc(var(--margen-u) * 0.6);
+  right: var(--margen-u);
+  left: var(--margen-u);
+  display: flex;
+  gap: min(1.4vw, 4px);
+  pointer-events: none;
+}
+
+.rayas i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: currentColor;
+  opacity: 0.28;
+}
+
+.rayas i[data-vista="true"] {
+  opacity: 1;
+}
+
+.anterior,
+.siguiente {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border: 0;
+  background: none;
+}
+
+.anterior {
+  left: 0;
+  width: 33%;
+}
+
+.siguiente {
+  right: 0;
+  width: 67%;
+}
+
+.anterior:focus-visible,
+.siguiente:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -8px;
+}
+
+.controles {
+  position: absolute;
+  top: calc(var(--margen-u) * 0.6 + 8px);
+  right: calc(var(--margen-u) - 10px);
+  display: flex;
+}
+
+.controles button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.controles button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -3px;
+}
+
+.salida {
+  position: absolute;
+  bottom: calc(var(--margen-u) * 1.4);
+  left: var(--margen-u);
+}
+
+@media (orientation: portrait) {
+  .ampliar {
+    display: none !important;
+  }
+}
+
+@media (orientation: landscape) {
+  .historia {
+    --margen-u: min(5vw, 8.9dvh);
+  }
+
+  .rayas {
+    top: calc(var(--margen-u) * 0.35);
+    gap: 0.5vw;
+  }
+
+  .controles {
+    top: calc(var(--margen-u) * 0.35 + 8px);
+  }
+}
