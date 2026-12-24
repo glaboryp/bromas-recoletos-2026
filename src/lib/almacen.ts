@@ -1,8 +1,10 @@
 import { del, head, list, put } from "@vercel/blob";
 import { type Cancion, type DatosCancion, crearSlug, ultimasVersiones } from "./canciones";
+import { type DatosPantalla, mover, ordenar, type Pantalla } from "./pantallas";
 
 export const RAIZ = process.env.VERCEL_ENV === "production" ? "" : "dev/";
 const CANCIONES = `${RAIZ}canciones/`;
+const WRAPPED = `${RAIZ}wrapped/`;
 
 async function versiones(prefix: string): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
@@ -15,7 +17,7 @@ async function versiones(prefix: string): Promise<Map<string, string>> {
   return urls;
 }
 
-async function leer(url: string): Promise<Cancion> {
+async function leer<T>(url: string): Promise<T> {
   const respuesta = await fetch(url);
   if (!respuesta.ok) throw new Error(`No se pudo leer ${url}: ${respuesta.status}`);
   return respuesta.json();
@@ -29,24 +31,31 @@ async function comprobarArchivos(urls: (string | null | undefined)[]) {
   }
 }
 
-const escribir = (cancion: Cancion) =>
-  put(`${CANCIONES}${cancion.slug}/${Date.now()}.json`, JSON.stringify(cancion), {
-    access: "public",
-    contentType: "application/json",
-  });
+async function leerVigentes<T>(prefix: string): Promise<T[]> {
+  const urls = await versiones(prefix);
+  const { vigentes } = ultimasVersiones([...urls.keys()]);
+  return Promise.all(Object.values(vigentes).map((p) => leer<T>(urls.get(p)!)));
+}
+
+const escribir = (carpeta: string, contenido: Cancion | Pantalla) =>
+  put(`${carpeta}${Date.now()}.json`, JSON.stringify(contenido), { access: "public", contentType: "application/json" });
+
+async function limpiar(urls: string[]) {
+  try {
+    if (urls.length) await del(urls);
+  } catch (error) {
+    console.error("Se guardó, pero no se pudo limpiar la versión anterior", error);
+  }
+}
 
 export async function listarCanciones(): Promise<Cancion[]> {
-  const urls = await versiones(CANCIONES);
-  const { vigentes } = ultimasVersiones([...urls.keys()]);
-  const canciones = await Promise.all(Object.values(vigentes).map((p) => leer(urls.get(p)!)));
+  const canciones = await leerVigentes<Cancion>(CANCIONES);
   return canciones.sort((a, b) => a.creadaEn.localeCompare(b.creadaEn));
 }
 
 export async function obtenerCancion(slug: string): Promise<Cancion | null> {
   if (!/^[a-z0-9-]+$/.test(slug)) return null;
-  const urls = await versiones(`${CANCIONES}${slug}/`);
-  const vigente = ultimasVersiones([...urls.keys()]).vigentes[slug];
-  return vigente ? leer(urls.get(vigente)!) : null;
+  return (await leerVigentes<Cancion>(`${CANCIONES}${slug}/`))[0] ?? null;
 }
 
 export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
@@ -65,7 +74,7 @@ export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
     slug: crearSlug(para, canciones.map((c) => c.slug)),
     creadaEn: new Date().toISOString(),
   };
-  await escribir(cancion);
+  await escribir(`${CANCIONES}${cancion.slug}/`, cancion);
   return cancion;
 }
 
@@ -85,12 +94,8 @@ export async function editarCancion(slug: string, datos: DatosCancion): Promise<
   await comprobarArchivos(nuevos.filter((url) => !viejos.includes(url)));
 
   const anteriores = [...(await versiones(`${CANCIONES}${slug}/`)).values()];
-  await escribir(cancion);
-  try {
-    await del([...anteriores, ...viejos.filter((url) => url !== null && !nuevos.includes(url))] as string[]);
-  } catch (error) {
-    console.error("La canción se guardó, pero no se pudo limpiar la versión anterior", error);
-  }
+  await escribir(`${CANCIONES}${slug}/`, cancion);
+  await limpiar([...anteriores, ...viejos.filter((url) => url !== null && !nuevos.includes(url))] as string[]);
   return cancion;
 }
 
@@ -99,4 +104,43 @@ export async function borrarCancion(slug: string): Promise<void> {
   if (!cancion) return;
   const urls = [...(await versiones(`${CANCIONES}${slug}/`)).values()];
   await del([...urls, cancion.caratulaUrl, cancion.audioUrl].filter((url) => url !== null));
+}
+
+const carpetaPantalla = (id: string) => {
+  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) throw new Error(`Identificador no válido: ${id}`);
+  return `${WRAPPED}${id}/`;
+};
+
+async function escribirPantalla(pantalla: Pantalla) {
+  const carpeta = carpetaPantalla(pantalla.id);
+  const anteriores = [...(await versiones(carpeta)).values()];
+  await escribir(carpeta, pantalla);
+  await limpiar(anteriores);
+}
+
+export const listarPantallas = async () => ordenar(await leerVigentes<Pantalla>(WRAPPED));
+
+export const hayPantallas = async () => (await versiones(WRAPPED)).size > 0;
+
+export async function obtenerPantalla(id: string): Promise<Pantalla | null> {
+  return (await listarPantallas()).find((p) => p.id === id) ?? null;
+}
+
+export async function guardarPantalla(id: string, datos: DatosPantalla, esNueva: boolean): Promise<Pantalla | null> {
+  carpetaPantalla(id);
+  const pantallas = await listarPantallas();
+  const antes = pantallas.find((p) => p.id === id);
+  if (!antes && !esNueva) return null;
+  const pantalla: Pantalla = { ...datos, id, orden: antes?.orden ?? (pantallas.at(-1)?.orden ?? 0) + 1 };
+  await escribirPantalla(pantalla);
+  return pantalla;
+}
+
+export async function moverPantalla(id: string, paso: -1 | 1): Promise<void> {
+  await Promise.all(mover(await listarPantallas(), id, paso).map(escribirPantalla));
+}
+
+export async function borrarPantalla(id: string): Promise<void> {
+  const urls = [...(await versiones(carpetaPantalla(id))).values()];
+  if (urls.length) await del(urls);
 }

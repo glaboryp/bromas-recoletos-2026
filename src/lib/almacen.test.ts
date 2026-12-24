@@ -37,7 +37,20 @@ vi.mock("@vercel/blob", () => ({
   },
 }));
 
-import { borrarCancion, crearCancion, editarCancion, listarCanciones, obtenerCancion } from "./almacen";
+import {
+  borrarCancion,
+  borrarPantalla,
+  crearCancion,
+  editarCancion,
+  guardarPantalla,
+  hayPantallas,
+  listarCanciones,
+  listarPantallas,
+  moverPantalla,
+  obtenerCancion,
+  obtenerPantalla,
+} from "./almacen";
+import type { DatosPantalla } from "./pantallas";
 
 const archivo = (nombre: string) => {
   nube.set(`dev/archivos/${nombre}`, "x");
@@ -173,4 +186,75 @@ test("rechaza archivos que no están en este almacén", async () => {
 test("un slug desconocido o con caracteres raros no encuentra nada", async () => {
   expect(await obtenerCancion("nada")).toBeNull();
   expect(await obtenerCancion("../archivos")).toBeNull();
+});
+
+const ID = ["11111111", "22222222", "33333333"].map((n) => `${n}-0000-4000-8000-000000000000`);
+const escena = (frase: string): DatosPantalla => ({ frase, giro: "", remate: "", personas: [], fondo: "verde", dibujo: { tipo: "roscon" } });
+const nueva = async (i: number) => {
+  vi.advanceTimersByTime(10);
+  return guardarPantalla(ID[i], escena(`Pantalla ${i}`), true);
+};
+const vistas = async () => (await listarPantallas()).map((p) => [p.frase, p.orden]);
+
+test("las pantallas nuevas van al final, también después de borrar", async () => {
+  await nueva(0);
+  await nueva(1);
+  expect([...nube.keys()]).toEqual([`dev/wrapped/${ID[0]}/1010.json`, `dev/wrapped/${ID[1]}/1020.json`]);
+  await borrarPantalla(ID[0]);
+  await nueva(2);
+  expect(await vistas()).toEqual([["Pantalla 1", 2], ["Pantalla 2", 3]]);
+});
+
+test("reintentar una pantalla nueva que sí llegó no la duplica", async () => {
+  await nueva(0);
+  await nueva(1);
+  await nueva(0);
+  expect(await vistas()).toEqual([["Pantalla 0", 1], ["Pantalla 1", 2]]);
+});
+
+test("editar una pantalla conserva su sitio y no toca las demás", async () => {
+  await nueva(0);
+  await nueva(1);
+  llamadas.length = 0;
+  vi.advanceTimersByTime(10);
+  await guardarPantalla(ID[0], escena("Corregida"), false);
+  expect(llamadas).toEqual([`put dev/wrapped/${ID[0]}/1030.json`, `del dev/wrapped/${ID[0]}/1010.json`]);
+  expect(await vistas()).toEqual([["Corregida", 1], ["Pantalla 1", 2]]);
+});
+
+test("editar una pantalla borrada no la resucita", async () => {
+  await nueva(0);
+  await borrarPantalla(ID[0]);
+  llamadas.length = 0;
+  expect(await guardarPantalla(ID[0], escena("Tarde"), false)).toBeNull();
+  expect(llamadas).toEqual([]);
+});
+
+test("mover cambia el orden guardado", async () => {
+  for (const i of [0, 1, 2]) await nueva(i);
+  vi.advanceTimersByTime(10);
+  await moverPantalla(ID[2], -1);
+  expect((await vistas()).map(([frase]) => frase)).toEqual(["Pantalla 0", "Pantalla 2", "Pantalla 1"]);
+});
+
+test("saber si hay pantallas no las descarga", async () => {
+  const leer = vi.fn();
+  vi.stubGlobal("fetch", leer);
+  expect(await hayPantallas()).toBe(false);
+  nube.set(`dev/wrapped/${ID[0]}/1.json`, "{}");
+  expect(await hayPantallas()).toBe(true);
+  expect(leer).not.toHaveBeenCalled();
+});
+
+test("un identificador que no es un UUID no se lee ni se escribe", async () => {
+  expect(await obtenerPantalla("../canciones")).toBeNull();
+  await expect(guardarPantalla("../canciones", escena("x"), true)).rejects.toThrow();
+  expect(nube.size).toBe(0);
+});
+
+test("canciones y pantallas no se mezclan", async () => {
+  await crearCancion({ para: "Lucía" });
+  await nueva(0);
+  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["lucia"]);
+  expect((await listarPantallas()).map((p) => p.id)).toEqual([ID[0]]);
 });
