@@ -6,6 +6,7 @@ import { type DatosPantalla, FONDOS } from "@/lib/pantallas";
 import { pantallaDeHash, pasoDeTecla } from "@/lib/pasos";
 import { Escena } from "./Escena";
 import estilos from "./Historia.module.css";
+import { Musica } from "./Musica";
 
 const fija = (frase: string, remate = ""): DatosPantalla => ({ frase, giro: "", remate, personas: [], fondo: "verde", dibujo: { tipo: "roscon" } });
 const PORTADA = fija("Wrapped Recoletos 2026", "Lo que de verdad ha pasado este año.");
@@ -60,6 +61,7 @@ export function Historia({ pantallas }: { pantallas: DatosPantalla[] }) {
       <button type="button" className={estilos.anterior} onClick={() => ir(-1)} aria-label="Anterior" />
       <button type="button" className={estilos.siguiente} onClick={() => ir(1)} aria-label="Siguiente" />
       <div className={estilos.controles}>
+        <Musica sonando={actual > 0} />
         {sePuedeAmpliar && (
           <button type="button" className={estilos.ampliar} onClick={ampliar} aria-label="Pantalla completa">
             <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
