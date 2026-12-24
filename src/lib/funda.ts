@@ -29,7 +29,14 @@ export async function caracteresSinFuente(texto: string, fuente: Uint8Array): Pr
   return [...new Set(faltan)];
 }
 
-const medidor = (fuente: PDFFont) => (texto: string, pt: number) => fuente.widthOfTextAtSize(texto, pt);
+function medidor(fuente: PDFFont) {
+  const anchos = new Map<string, number>();
+  return (texto: string, pt: number) => {
+    let ancho = anchos.get(texto);
+    if (ancho === undefined) anchos.set(texto, (ancho = fuente.widthOfTextAtSize(texto, 1)));
+    return ancho * pt;
+  };
+}
 
 export async function letraCabe(letra: string, fuente: Uint8Array): Promise<boolean> {
   const pdf = await PDFDocument.create();

@@ -48,6 +48,13 @@ test("si una letra no cabe, dice cuál", async () => {
   expect(await letraCabe("corta", recursos.texto)).toBe(true);
 });
 
+test("comprobar una letra larga pero real no congela el formulario", async () => {
+  const letra = Array.from({ length: 90 }, (_, i) => (i % 5 === 4 ? "" : `Este es el verso número ${i} y tiene unas cuantas palabras`)).join("\n");
+  const inicio = performance.now();
+  await letraCabe(letra, recursos.texto);
+  expect(performance.now() - inicio).toBeLessThan(1000);
+});
+
 test("detecta los caracteres que la fuente no tiene", async () => {
   expect(await caracteresSinFuente("Año ¿qué? «sí»… 💃 ❤️ 💃", recursos.texto)).toEqual(["💃", "❤"]);
 });

@@ -35,6 +35,7 @@ function llenar(lineas: string[], alto: number, estrofasEnteras: boolean): strin
 }
 
 function repartir(lineas: string[], maximo: number, columnas: number): string[][] | null {
+  if (lineas.filter(Boolean).length > maximo * columnas) return null;
   for (const estrofasEnteras of [true, false]) {
     for (let alto = Math.min(maximo, Math.ceil(lineas.length / columnas) - 1) || 1; alto <= maximo; alto++) {
       const reparto = llenar(lineas, alto, estrofasEnteras);
