@@ -55,7 +55,7 @@ const Copa = ({ x, jubilada }: { x: number; jubilada?: boolean }) => (
 );
 
 const Vaso = ({ x, color, a }: { x: number; color: string; a: number }) => (
-  <g className={estilos.caer} style={variables({ "--a": `${a}s` })}>
+  <g className={estilos.llegarSaltando} style={variables({ "--a": `${a}s` })}>
     <g transform={`translate(${x} 122)`}>
       <path d="M-18 -52H18L14 0H-14Z" fill="#ffffff" stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" />
       <path d="M-16.6 -38H16.6L13.2 -1.5H-13.2Z" fill={color} />
@@ -84,7 +84,7 @@ export const Copas = () => (
       <Copa x={180} jubilada />
     </g>
     {[246, 292, 336, 380, 424, 468, 512, 556].map((x, i) => (
-      <Vaso key={x} x={x} color={[VERDE, NARANJA, GUINDA, AZUL][i % 4]} a={1.6 + i * 0.22} />
+      <Vaso key={x} x={x} color={[VERDE, NARANJA, GUINDA, AZUL][i % 4]} a={2.3 + i * 0.16} />
     ))}
   </Escenario>
 );
@@ -587,8 +587,8 @@ const Llama = ({ x, y, lado, a }: { x: number; y: number; lado: number; a: numbe
 );
 
 const Tarta = ({ x, escala, bizcocho, crema, a }: { x: number; escala: number; bizcocho: string; crema: string; a: number }) => (
-  <g className={estilos.caer} style={variables({ "--a": `${a}s` })}>
-    <g transform={`translate(${x} 122) scale(${escala})`}>
+  <g transform={`translate(${x} 122) scale(${escala})`}>
+    <g className={estilos.brotar} style={variables({ "--a": `${a}s` })}>
       <text y="-63.5" textAnchor="middle" className={estilos.rotulo} fontSize="31" fill={ORO}>
         50
       </text>
