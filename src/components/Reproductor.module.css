@@ -1,0 +1,137 @@
+.funda {
+  position: relative;
+}
+
+.caratula {
+  position: relative;
+  width: 78%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.roscon {
+  position: absolute;
+  top: 1%;
+  left: 38%;
+  width: 76%;
+  max-width: none;
+  height: auto;
+  animation: girar 6s linear infinite paused;
+}
+
+.roscon[data-sonando="true"] {
+  animation-play-state: running;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.titulo {
+  margin-top: 28px;
+  font-size: clamp(2.5rem, 11vw, 4rem);
+}
+
+.para {
+  margin-top: 8px;
+  font-size: 1.25rem;
+}
+
+.aviso {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.mandos {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.play {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--guinda);
+  color: var(--azucar);
+  transition: transform 0.15s ease-out;
+}
+
+.play:hover {
+  background: #a9152a;
+}
+
+.play:active {
+  transform: scale(0.94);
+}
+
+.barra {
+  flex: 1;
+  min-width: 0;
+}
+
+.barra input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: none;
+  cursor: pointer;
+  appearance: none;
+}
+
+.barra input::-webkit-slider-runnable-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--tinta) var(--avance), var(--azucar) var(--avance));
+}
+
+.barra input::-moz-range-track {
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--tinta) var(--avance), var(--azucar) var(--avance));
+}
+
+.barra input::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+  margin-top: -8px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tinta);
+  appearance: none;
+}
+
+.barra input::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tinta);
+}
+
+.tiempos {
+  display: flex;
+  justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roscon {
+    animation: none;
+  }
+
+  .play {
+    transition: none;
+  }
+}

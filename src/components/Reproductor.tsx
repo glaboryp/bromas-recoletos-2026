@@ -1,0 +1,92 @@
+"use client";
+
+import Image from "next/image";
+import { useRef, useState } from "react";
+import type { Cancion } from "@/lib/canciones";
+import estilos from "./Reproductor.module.css";
+
+const reloj = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const hablado = (s: number) => `${Math.floor(s / 60)} minutos y ${Math.floor(s % 60)} segundos`;
+
+export function Reproductor({ cancion }: { cancion: Cancion }) {
+  const audio = useRef<HTMLAudioElement>(null);
+  const [sonando, setSonando] = useState(false);
+  const [segundo, setSegundo] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [fallo, setFallo] = useState(false);
+
+  const alternar = () => {
+    if (sonando) audio.current?.pause();
+    else audio.current?.play().catch((e) => e.name !== "AbortError" && setFallo(true));
+  };
+  const reintentar = () => {
+    setFallo(false);
+    audio.current?.load();
+  };
+
+  return (
+    <div>
+      <div className={estilos.funda}>
+        <Image src="/roscon.svg" alt="" width={600} height={600} unoptimized priority className={estilos.roscon} data-sonando={sonando} />
+        <Image src={cancion.caratulaUrl} alt={`Carátula de ${cancion.titulo}`} width={900} height={900} sizes="(min-width: 900px) 420px, 78vw" priority className={estilos.caratula} />
+      </div>
+      <h1 className={estilos.titulo}>{cancion.titulo}</h1>
+      <p className={estilos.para}>Para {cancion.para}</p>
+
+      {!cancion.audioUrl && <p className={estilos.aviso}>La canción llega muy pronto.</p>}
+      {cancion.audioUrl && (
+        <>
+          <audio
+            ref={audio}
+            src={cancion.audioUrl}
+            preload="metadata"
+            onLoadedMetadata={(e) => setTotal(e.currentTarget.duration)}
+            onDurationChange={(e) => setTotal(e.currentTarget.duration)}
+            onTimeUpdate={(e) => setSegundo(e.currentTarget.currentTime)}
+            onPlay={() => setSonando(true)}
+            onPause={() => setSonando(false)}
+            onEnded={() => setSonando(false)}
+            onError={() => setFallo(true)}
+          />
+          {fallo ? (
+            <div className={estilos.aviso} role="alert">
+              <p>No se ha podido cargar la canción.</p>
+              <button type="button" className="boton" onClick={reintentar}>
+                Reintentar
+              </button>
+            </div>
+          ) : (
+            <div className={estilos.mandos}>
+              <button type="button" className={estilos.play} onClick={alternar} aria-label={sonando ? "Pausar" : "Reproducir"}>
+                <svg viewBox="0 0 30 30" width="32" height="32" fill="currentColor" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" aria-hidden="true">
+                  <path d={sonando ? "M8 7h4v16H8zM18 7h4v16h-4z" : "M10 6 24 15 10 24Z"} />
+                </svg>
+              </button>
+              <div className={estilos.barra}>
+                <input
+                  type="range"
+                  min={0}
+                  max={Number.isFinite(total) ? total : 0}
+                  step={0.1}
+                  value={segundo}
+                  onChange={(e) => {
+                    const destino = Number(e.target.value);
+                    setSegundo(destino);
+                    if (audio.current) audio.current.currentTime = destino;
+                  }}
+                  aria-label="Posición en la canción"
+                  aria-valuetext={hablado(segundo)}
+                  style={{ "--avance": `${total ? (segundo / total) * 100 : 0}%` } as React.CSSProperties}
+                />
+                <p className={estilos.tiempos}>
+                  <span>{reloj(segundo)}</span>
+                  <span>{Number.isFinite(total) && total > 0 ? reloj(total) : "–:––"}</span>
+                </p>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
