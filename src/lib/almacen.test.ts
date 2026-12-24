@@ -1,10 +1,11 @@
 import { beforeEach, expect, test, vi } from "vitest";
 
 const HOST = "https://abc.public.blob.vercel-storage.com/";
-const { nube, llamadas, fallos } = vi.hoisted(() => ({
+const { nube, llamadas, fallos, consultas } = vi.hoisted(() => ({
   nube: new Map<string, string>(),
   llamadas: [] as string[],
   fallos: { put: false, del: false },
+  consultas: { list: 0 },
 }));
 
 vi.mock("@vercel/blob", () => ({
@@ -27,6 +28,7 @@ vi.mock("@vercel/blob", () => ({
     return { url, pathname };
   },
   list: async ({ prefix, cursor }: { prefix: string; cursor?: string }) => {
+    consultas.list++;
     const todas = [...nube.keys()].filter((p) => p.startsWith(prefix)).sort();
     const i = Number(cursor ?? 0);
     return {
@@ -194,7 +196,7 @@ const nueva = async (i: number) => {
   vi.advanceTimersByTime(10);
   return guardarPantalla(ID[i], escena(`Pantalla ${i}`), true);
 };
-const vistas = async () => (await listarPantallas()).map((p) => [p.frase, p.orden]);
+const vistas = async () => (await listarPantallas()).map((p) => p.frase);
 
 test("las pantallas nuevas van al final, también después de borrar", async () => {
   await nueva(0);
@@ -202,14 +204,14 @@ test("las pantallas nuevas van al final, también después de borrar", async () 
   expect([...nube.keys()]).toEqual([`dev/wrapped/${ID[0]}/1010.json`, `dev/wrapped/${ID[1]}/1020.json`]);
   await borrarPantalla(ID[0]);
   await nueva(2);
-  expect(await vistas()).toEqual([["Pantalla 1", 2], ["Pantalla 2", 3]]);
+  expect(await vistas()).toEqual(["Pantalla 1", "Pantalla 2"]);
 });
 
 test("reintentar una pantalla nueva que sí llegó no la duplica", async () => {
   await nueva(0);
   await nueva(1);
   await nueva(0);
-  expect(await vistas()).toEqual([["Pantalla 0", 1], ["Pantalla 1", 2]]);
+  expect(await vistas()).toEqual(["Pantalla 0", "Pantalla 1"]);
 });
 
 test("editar una pantalla conserva su sitio y no toca las demás", async () => {
@@ -219,7 +221,7 @@ test("editar una pantalla conserva su sitio y no toca las demás", async () => {
   vi.advanceTimersByTime(10);
   await guardarPantalla(ID[0], escena("Corregida"), false);
   expect(llamadas).toEqual([`put dev/wrapped/${ID[0]}/1030.json`, `del dev/wrapped/${ID[0]}/1010.json`]);
-  expect(await vistas()).toEqual([["Corregida", 1], ["Pantalla 1", 2]]);
+  expect(await vistas()).toEqual(["Corregida", "Pantalla 1"]);
 });
 
 test("editar una pantalla borrada no la resucita", async () => {
@@ -230,16 +232,93 @@ test("editar una pantalla borrada no la resucita", async () => {
   expect(llamadas).toEqual([]);
 });
 
-test("mover cambia el orden guardado", async () => {
+const mover = async (i: number, puesto: number) => {
+  vi.advanceTimersByTime(10);
+  await moverPantalla(ID[i], puesto);
+};
+
+test("mover guarda solo el orden, sin reescribir ninguna pantalla", async () => {
+  for (const i of [0, 1, 2]) await nueva(i);
+  llamadas.length = consultas.list = 0;
+  await mover(2, 1);
+  expect(llamadas).toEqual(["put dev/wrapped/orden/1040.json"]);
+  expect(consultas.list).toBeLessThanOrEqual(2);
+  expect(await vistas()).toEqual(["Pantalla 2", "Pantalla 0", "Pantalla 1"]);
+  llamadas.length = 0;
+  await mover(2, 2);
+  expect(llamadas).toEqual(["put dev/wrapped/orden/1050.json", "del dev/wrapped/orden/1040.json"]);
+  expect(await vistas()).toEqual(["Pantalla 0", "Pantalla 2", "Pantalla 1"]);
+});
+
+test("mover mientras otra persona edita o borra no deshace su cambio", async () => {
   for (const i of [0, 1, 2]) await nueva(i);
   vi.advanceTimersByTime(10);
-  await moverPantalla(ID[2], -1);
-  expect((await vistas()).map(([frase]) => frase)).toEqual(["Pantalla 0", "Pantalla 2", "Pantalla 1"]);
+  const leer = globalThis.fetch;
+  let hecho = false;
+  vi.stubGlobal("fetch", async (url: string) => {
+    const respuesta = await leer(url);
+    if (!hecho) {
+      hecho = true;
+      nube.set(`dev/wrapped/${ID[0]}/1035.json`, JSON.stringify({ ...escena("Corregida"), id: ID[0], creada: 1010 }));
+      nube.delete(`dev/wrapped/${ID[1]}/1020.json`);
+    }
+    return respuesta;
+  });
+  await moverPantalla(ID[2], 1);
+  expect(await vistas()).toEqual(expect.arrayContaining(["Corregida", "Pantalla 2"]));
+  expect(await vistas()).toHaveLength(2);
+});
+
+test("con un orden guardado, las nuevas siguen yendo al final y editar conserva el sitio", async () => {
+  await nueva(0);
+  await nueva(1);
+  await mover(1, 1);
+  await nueva(2);
+  vi.advanceTimersByTime(10);
+  await guardarPantalla(ID[0], escena("Corregida"), false);
+  expect(await vistas()).toEqual(["Pantalla 1", "Corregida", "Pantalla 2"]);
+  await borrarPantalla(ID[1]);
+  expect(await vistas()).toEqual(["Corregida", "Pantalla 2"]);
+});
+
+test("leer mientras otro guardado borra la versión anterior no falla", async () => {
+  await nueva(0);
+  await crearCancion({ para: "Lucía" });
+  const leer = globalThis.fetch;
+  const cambiarAlLeer = (vieja: string, nuevaVersion: string) => {
+    vi.stubGlobal("fetch", async (url: string) => {
+      if (!nube.has(vieja)) return leer(url);
+      nube.set(nuevaVersion, nube.get(vieja)!);
+      nube.delete(vieja);
+      return new Response(null, { status: 404 });
+    });
+  };
+  cambiarAlLeer(`dev/wrapped/${ID[0]}/1010.json`, `dev/wrapped/${ID[0]}/2000.json`);
+  expect(await vistas()).toEqual(["Pantalla 0"]);
+  cambiarAlLeer("dev/canciones/lucia/1010.json", "dev/canciones/lucia/2000.json");
+  expect(await listarCanciones()).toHaveLength(1);
+});
+
+test("mover una pantalla borrada no escribe nada", async () => {
+  await nueva(0);
+  llamadas.length = 0;
+  await mover(1, 1);
+  expect(llamadas).toEqual([]);
+});
+
+test("guardar una pantalla solo consulta la suya", async () => {
+  await nueva(0);
+  consultas.list = 0;
+  vi.advanceTimersByTime(10);
+  await guardarPantalla(ID[0], escena("Corregida"), false);
+  expect(consultas.list).toBe(1);
 });
 
 test("saber si hay pantallas no las descarga", async () => {
   const leer = vi.fn();
   vi.stubGlobal("fetch", leer);
+  expect(await hayPantallas()).toBe(false);
+  nube.set("dev/wrapped/orden/1.json", "[]");
   expect(await hayPantallas()).toBe(false);
   nube.set(`dev/wrapped/${ID[0]}/1.json`, "{}");
   expect(await hayPantallas()).toBe(true);
@@ -248,6 +327,7 @@ test("saber si hay pantallas no las descarga", async () => {
 
 test("un identificador que no es un UUID no se lee ni se escribe", async () => {
   expect(await obtenerPantalla("../canciones")).toBeNull();
+  expect(await obtenerPantalla("orden")).toBeNull();
   await expect(guardarPantalla("../canciones", escena("x"), true)).rejects.toThrow();
   expect(nube.size).toBe(0);
 });

@@ -37,6 +37,10 @@ export function Historia({ pantallas }: { pantallas: DatosPantalla[] }) {
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
+      if (e.repeat) {
+        if (e.key !== "Tab") e.preventDefault();
+        return;
+      }
       if (e.key === " " && (e.target as Element).closest("a, button")) return;
       if (e.key.toLowerCase() === "f" && !document.fullscreenElement) ampliar();
       const paso = pasoDeTecla(e.key);
@@ -49,7 +53,8 @@ export function Historia({ pantallas }: { pantallas: DatosPantalla[] }) {
   });
 
   return (
-    <main className={estilos.historia} style={{ color: FONDOS[todas[actual].fondo].texto }}>
+    // Keeps clicks from focusing a button, which would then catch the space bar.
+    <main className={estilos.historia} style={{ color: FONDOS[todas[actual].fondo].texto }} onMouseDown={(e) => e.preventDefault()}>
       <div aria-live="polite" className={estilos.escena}>
         <Escena key={actual} pantalla={todas[actual]} />
       </div>

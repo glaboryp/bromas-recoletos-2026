@@ -1,10 +1,11 @@
 import { del, head, list, put } from "@vercel/blob";
 import { type Cancion, type DatosCancion, crearSlug, ultimasVersiones } from "./canciones";
-import { type DatosPantalla, mover, ordenar, type Pantalla } from "./pantallas";
+import { colocar, type DatosPantalla, ordenar, type Pantalla } from "./pantallas";
 
 export const RAIZ = process.env.VERCEL_ENV === "production" ? "" : "dev/";
 const CANCIONES = `${RAIZ}canciones/`;
 const WRAPPED = `${RAIZ}wrapped/`;
+const ORDEN = `${WRAPPED}orden/`;
 
 async function versiones(prefix: string): Promise<Map<string, string>> {
   const urls = new Map<string, string>();
@@ -31,13 +32,17 @@ async function comprobarArchivos(urls: (string | null | undefined)[]) {
   }
 }
 
-async function leerVigentes<T>(prefix: string): Promise<T[]> {
-  const urls = await versiones(prefix);
+function vigentesDe<T>(urls: Map<string, string>): Promise<T[]> {
   const { vigentes } = ultimasVersiones([...urls.keys()]);
   return Promise.all(Object.values(vigentes).map((p) => leer<T>(urls.get(p)!)));
 }
 
-const escribir = (carpeta: string, contenido: Cancion | Pantalla) =>
+// Another save may delete a version between listing and reading it; listing again finds the new one.
+const conReintento = <T>(lectura: () => Promise<T>) => lectura().catch(lectura);
+
+const leerVigentes = <T>(prefix: string) => conReintento(async () => vigentesDe<T>(await versiones(prefix)));
+
+const escribir = (carpeta: string, contenido: Cancion | Pantalla | string[]) =>
   put(`${carpeta}${Date.now()}.json`, JSON.stringify(contenido), { access: "public", contentType: "application/json" });
 
 async function limpiar(urls: string[]) {
@@ -106,38 +111,48 @@ export async function borrarCancion(slug: string): Promise<void> {
   await del([...urls, cancion.caratulaUrl, cancion.audioUrl].filter((url) => url !== null));
 }
 
+const esId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id);
+
 const carpetaPantalla = (id: string) => {
-  if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) throw new Error(`Identificador no válido: ${id}`);
+  if (!esId(id)) throw new Error(`Identificador no válido: ${id}`);
   return `${WRAPPED}${id}/`;
 };
 
-async function escribirPantalla(pantalla: Pantalla) {
-  const carpeta = carpetaPantalla(pantalla.id);
-  const anteriores = [...(await versiones(carpeta)).values()];
-  await escribir(carpeta, pantalla);
-  await limpiar(anteriores);
+async function leerWrapped() {
+  const todas = [...(await versiones(WRAPPED))];
+  const ordenes = new Map(todas.filter(([p]) => p.startsWith(ORDEN)));
+  const [pantallas, [ids = []]] = await Promise.all([
+    vigentesDe<Pantalla>(new Map(todas.filter(([p]) => !p.startsWith(ORDEN)))),
+    vigentesDe<string[]>(ordenes),
+  ]);
+  return { pantallas: ordenar(pantallas, ids), ordenes: [...ordenes.values()] };
 }
 
-export const listarPantallas = async () => ordenar(await leerVigentes<Pantalla>(WRAPPED));
+export const listarPantallas = async () => (await conReintento(leerWrapped)).pantallas;
 
-export const hayPantallas = async () => (await versiones(WRAPPED)).size > 0;
+export const hayPantallas = async () => [...(await versiones(WRAPPED)).keys()].some((p) => !p.startsWith(ORDEN));
 
 export async function obtenerPantalla(id: string): Promise<Pantalla | null> {
-  return (await listarPantallas()).find((p) => p.id === id) ?? null;
+  if (!esId(id)) return null;
+  return (await leerVigentes<Pantalla>(carpetaPantalla(id)))[0] ?? null;
 }
 
 export async function guardarPantalla(id: string, datos: DatosPantalla, esNueva: boolean): Promise<Pantalla | null> {
-  carpetaPantalla(id);
-  const pantallas = await listarPantallas();
-  const antes = pantallas.find((p) => p.id === id);
+  const carpeta = carpetaPantalla(id);
+  const anteriores = await versiones(carpeta);
+  const [antes] = await vigentesDe<Pantalla>(anteriores);
   if (!antes && !esNueva) return null;
-  const pantalla: Pantalla = { ...datos, id, orden: antes?.orden ?? (pantallas.at(-1)?.orden ?? 0) + 1 };
-  await escribirPantalla(pantalla);
+  const pantalla: Pantalla = { ...datos, id, creada: antes?.creada ?? Date.now() };
+  await escribir(carpeta, pantalla);
+  await limpiar([...anteriores.values()]);
   return pantalla;
 }
 
-export async function moverPantalla(id: string, paso: -1 | 1): Promise<void> {
-  await Promise.all(mover(await listarPantallas(), id, paso).map(escribirPantalla));
+export async function moverPantalla(id: string, puesto: number): Promise<void> {
+  const { pantallas, ordenes } = await conReintento(leerWrapped);
+  if (!pantallas.some((p) => p.id === id)) return;
+  await escribir(ORDEN, colocar(pantallas, id, puesto).map((p) => p.id));
+  await limpiar(ordenes);
 }
 
 export async function borrarPantalla(id: string): Promise<void> {

@@ -19,7 +19,7 @@ export type Dibujo =
   | { tipo: "punto" }
   | { tipo: "colchon"; noches: number };
 export type DatosPantalla = { frase: string; giro: string; remate: string; personas: string[]; fondo: Fondo; dibujo: Dibujo };
-export type Pantalla = DatosPantalla & { id: string; orden: number };
+export type Pantalla = DatosPantalla & { id: string; creada: number };
 
 const BUFANDAS = [
   { fondo: "#ffffff", texto: "#c81d33" },
@@ -96,16 +96,22 @@ export function validarPantalla(entrada: unknown): { ok: true; datos: DatosPanta
   return { ok: true, datos: { frase, giro, remate, personas: e.personas, fondo: e.fondo as Fondo, dibujo } };
 }
 
-export const ordenar = (pantallas: Pantalla[]) => pantallas.toSorted((a, b) => a.orden - b.orden || (a.id < b.id ? -1 : 1));
+export function ordenar(pantallas: Pantalla[], ids: string[]): Pantalla[] {
+  const puesto = (p: Pantalla) => (ids.includes(p.id) ? ids.indexOf(p.id) : ids.length);
+  return pantallas.toSorted((a, b) => puesto(a) - puesto(b) || a.creada - b.creada || (a.id < b.id ? -1 : 1));
+}
 
-export function mover(pantallas: Pantalla[], id: string, paso: -1 | 1): Pantalla[] {
-  const orden = ordenar(pantallas);
-  const i = orden.findIndex((p) => p.id === id);
-  const [una, otra] = [orden[i], orden[i + paso]];
-  if (!una || !otra) return [];
-  if (una.orden !== otra.orden) return [{ ...una, orden: otra.orden }, { ...otra, orden: una.orden }];
-  [orden[i], orden[i + paso]] = [otra, una];
-  return orden.flatMap((p, j) => (p.orden === j + 1 ? [] : [{ ...p, orden: j + 1 }]));
+export function colocar(pantallas: Pantalla[], id: string, puesto: number): Pantalla[] {
+  const pantalla = pantallas.find((p) => p.id === id);
+  return pantalla ? pantallas.filter((p) => p !== pantalla).toSpliced(puesto - 1, 0, pantalla) : pantallas;
+}
+
+export function escalaTitular(frase: string, giro: string): number {
+  const largo = frase.length + giro.length;
+  const palabra = Math.max(...`${frase} ${giro}`.split(/\s+/).map((p) => p.length));
+  if (palabra > 18) return 0.42;
+  if (palabra > 14 || largo > 90) return 0.62;
+  return palabra > 11 || largo > 50 ? 0.8 : 1;
 }
 
 export function quienFalta(canciones: Cancion[], pantallas: Pantalla[]): string[] {

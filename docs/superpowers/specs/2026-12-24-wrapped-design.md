@@ -61,7 +61,7 @@ Pantallas en este orden: portada, las del panel y cierre. La portada y el cierre
 **Pasar de pantalla**
 
 - Tocar o pulsar con el ratón: el tercio izquierdo vuelve, el resto avanza.
-- Teclado y mando de presentaciones: flechas, espacio, AvPág y RePág. En la portada y en el cierre no da la vuelta.
+- Teclado y mando de presentaciones: flechas, espacio, AvPág y RePág. En la portada y en el cierre no da la vuelta. Mantener una tecla pulsada avanza una sola pantalla.
 - `F` y un botón visible en pantallas anchas: pantalla completa. Si el navegador no lo permite, como en iPhone, el botón no sale.
 - Unas rayas arriba indican por dónde se va. Con 27 pantallas en un móvil de 320 px siguen viéndose separadas.
 - La dirección recuerda la pantalla (`/wrapped#7`): al recargar se sigue en el mismo sitio. No llena el historial: «atrás» sale del Wrapped.
@@ -109,7 +109,7 @@ Para una persona nueva basta casi siempre con Montón. Un dibujo especial nuevo 
 
 En `/panel` hay un enlace a `/panel/wrapped`, con la misma sesión.
 
-- Lista de pantallas en orden, con botones para subir, bajar, editar y borrar (borrar pide confirmación).
+- Lista de pantallas en orden, cada una con un selector para elegir su puesto y botones para editar y borrar (borrar pide confirmación).
 - Arriba, quién falta: «Sin pantalla: …», con las personas que tienen canción y no son protagonistas de ninguna. Cada persona tiene una sola canción. La lista sale de «Para quién», así que para que el aviso sirva hay que crear antes las 25 canciones, aunque estén vacías.
 - «Añadir pantalla» y «Editar» abren un formulario. Al elegir un dibujo aparecen solo sus datos.
 - El formulario enseña la pantalla en pequeño, en tele y en móvil, mientras se escribe.
@@ -121,7 +121,9 @@ En `/panel` hay un enlace a `/panel/wrapped`, con la misma sesión.
 En el mismo almacén, un documento JSON por pantalla: `wrapped/<id>/<timestamp>.json`, con el prefijo `dev/` fuera de producción. Funciona igual que las canciones: cada guardado escribe una versión nueva, vale la más reciente y después se borran las anteriores.
 
 - Dos personas pueden guardar pantallas distintas a la vez sin pisarse. Si guardan la misma, gana la última.
-- El orden es un número dentro de cada pantalla. Subir o bajar intercambia el de dos vecinas. Si por un fallo quedan dos iguales, desempata el identificador y se puede volver a ordenar.
+- El orden va aparte, en `wrapped/orden/<timestamp>.json`: la lista de identificadores. Mover una pantalla no reescribe ninguna, así que no puede deshacer lo que otra persona esté editando ni recuperar una borrada. Las que no están en la lista van al final, por antigüedad.
+- Vercel regala 2.000 operaciones de escritura o listado al mes y, si se pasan, bloquea el almacén 30 días, canciones incluidas. Por eso cada guardado consulta solo lo suyo y las pruebas van contra un almacén simulado (`VERCEL_BLOB_API_URL`), nunca contra el real.
+- Si al leer falta una versión porque otro guardado la acaba de sustituir, se vuelve a listar una vez.
 - Si la pantalla que se edita ya no existe, se avisa y no se pierde lo escrito.
 - Borrar una canción no borra pantallas. Una persona cuya canción ya no existe se ignora.
 - Los datos se validan en el servidor. La página y la portada se renuevan al guardar, como con las canciones.
@@ -132,6 +134,7 @@ Parte de `DESIGN.md` y del boceto que aprobó la usuaria: titular grande en Bage
 
 Cambia dos reglas de `DESIGN.md`, solo dentro del Wrapped: se usan más colores que el verde (salen de la fruta escarchada del roscón) y se mueve algo más que el roscón. Hay que apuntarlo allí.
 
+- Ninguna palabra corriente se parte: con palabras de 12 letras o más el titular baja de tamaño.
 - El titular más largo permitido cabe sin cortarse a 1280×720, 1920×1080, 390×844 y 320×568. Si hace falta, baja de tamaño.
 - En la tele el texto pequeño mide al menos el 4 % del alto de la pantalla.
 - Se maneja entero con el teclado, el foco se ve y un lector de pantalla anuncia cada pantalla al cambiar.

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Cancion } from "./canciones";
-import { coloresBufanda, type Fondo, FONDOS, mover, ordenar, type Pantalla, quienFalta, validarPantalla } from "./pantallas";
+import { colocar, coloresBufanda, escalaTitular, type Fondo, FONDOS, ordenar, type Pantalla, quienFalta, validarPantalla } from "./pantallas";
 
 const buena = {
   frase: "Lucía ha leído 94 libros",
@@ -13,7 +13,7 @@ const buena = {
 const conDibujo = (dibujo: unknown) => validarPantalla({ ...buena, dibujo });
 const fila = { nombre: "Lucía", cifra: "1.312 h" };
 const disco = { icono: "pez", nombre: "El pescadero" };
-const pantalla = (id: string, orden: number, personas: string[] = []) => ({ ...buena, id, orden, personas }) as Pantalla;
+const pantalla = (id: string, creada: number, personas: string[] = []) => ({ ...buena, id, creada, personas }) as Pantalla;
 
 test("acepta una pantalla completa y la devuelve igual", () => {
   expect(validarPantalla(buena)).toEqual({ ok: true, datos: buena });
@@ -75,31 +75,42 @@ test.each([0, 101, 3.5, NaN, "94"])("no acepta %s como cantidad ni como noches",
   expect(conDibujo({ tipo: "colchon", noches: n })).toEqual({ ok: false, error: `Las noches tienen ${pega}` });
 });
 
-test("ordena por número y, si empatan, por identificador", () => {
-  expect(ordenar([pantalla("b", 2), pantalla("c", 1), pantalla("a", 2)]).map((p) => p.id)).toEqual(["c", "a", "b"]);
+const ids = (pantallas: Pantalla[]) => pantallas.map((p) => p.id);
+
+test("ordena según la lista guardada; las que no están van al final, por antigüedad", () => {
+  const cuatro = [pantalla("a", 4), pantalla("b", 3), pantalla("c", 1), pantalla("d", 3)];
+  expect(ids(ordenar(cuatro, ["borrada", "a", "c"]))).toEqual(["a", "c", "b", "d"]);
+  expect(ids(ordenar(cuatro, []))).toEqual(["c", "b", "d", "a"]);
 });
 
-const aplicar = (antes: Pantalla[], cambios: Pantalla[]) => ordenar(antes.map((p) => cambios.find((c) => c.id === p.id) ?? p));
-
-test("mover intercambia dos vecinas y no toca las demás", () => {
-  const tres = [pantalla("a", 1), pantalla("b", 2), pantalla("c", 5)];
-  const cambios = mover(tres, "c", -1);
-  expect(cambios.map((p) => [p.id, p.orden]).sort()).toEqual([["b", 5], ["c", 2]]);
-  expect(aplicar(tres, cambios).map((p) => p.id)).toEqual(["a", "c", "b"]);
+test.each([
+  ["c", 1, "cabd"],
+  ["a", 3, "bcad"],
+  ["b", 2, "abcd"],
+  ["a", 99, "bcda"],
+])("colocar %s en el puesto %i", (id, puesto, esperado) => {
+  const cuatro = ["a", "b", "c", "d"].map((x, i) => pantalla(x, i));
+  expect(ids(colocar(cuatro, id, puesto)).join("")).toBe(esperado);
 });
 
-test("en los extremos o con un identificador desconocido no se mueve nada", () => {
+test("colocar una que ya no existe no cambia nada", () => {
   const dos = [pantalla("a", 1), pantalla("b", 2)];
-  expect(mover(dos, "a", -1)).toEqual([]);
-  expect(mover(dos, "b", 1)).toEqual([]);
-  expect(mover(dos, "z", 1)).toEqual([]);
+  expect(colocar(dos, "z", 1)).toEqual(dos);
 });
 
-test("mover deshace los empates", () => {
-  const empate = [pantalla("a", 1), pantalla("b", 1), pantalla("c", 2)];
-  const despues = aplicar(empate, mover(empate, "a", 1));
-  expect(despues.map((p) => p.id)).toEqual(["b", "a", "c"]);
-  expect(new Set(despues.map((p) => p.orden)).size).toBe(3);
+test.each([
+  ["Lucía ha leído 94 libros", "", 1],
+  ["a ".repeat(26), "", 0.8],
+  ["a ".repeat(45), "b", 0.62],
+  ["Lucía", "guitarrista", 1],
+  ["Lucía", "guitarristas", 0.8],
+  ["constantinopla", "", 0.8],
+  ["reconocimientos", "", 0.62],
+  ["desafortunadamente", "", 0.62],
+  ["extraordinariamente", "", 0.42],
+  ["a ".repeat(45), "guitarristas", 0.62],
+])("el titular «%s» «%s» va a escala %f", (frase, giro, escala) => {
+  expect(escalaTitular(frase, giro)).toBe(escala);
 });
 
 test("dice quién falta e ignora a quien ya no tiene canción", () => {

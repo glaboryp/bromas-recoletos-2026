@@ -7,13 +7,12 @@ import { haySesion } from "@/lib/sesion";
 
 export type ResultadoPantalla = { ok: true } | { ok: false; error: string };
 
-async function cambiar(tarea: () => Promise<string | void>): Promise<ResultadoPantalla> {
+async function cambiar(tarea: () => Promise<string | void>, rutas = ["/", "/wrapped"]): Promise<ResultadoPantalla> {
   if (!(await haySesion())) return { ok: false, error: "La sesión ha caducado. Entra de nuevo en otra pestaña y vuelve a guardar." };
   try {
     const error = await tarea();
     if (error) return { ok: false, error };
-    revalidatePath("/");
-    revalidatePath("/wrapped");
+    for (const ruta of rutas) revalidatePath(ruta);
     return { ok: true };
   } catch (error) {
     console.error(error);
@@ -29,11 +28,11 @@ export async function guardarEnWrapped(id: string, entrada: DatosPantalla, esNue
   });
 }
 
-export async function moverEnWrapped(id: string, paso: -1 | 1): Promise<ResultadoPantalla> {
+export async function moverEnWrapped(id: string, puesto: number): Promise<ResultadoPantalla> {
   return cambiar(async () => {
-    if (paso !== 1 && paso !== -1) return "Ese movimiento no es válido.";
-    await moverPantalla(id, paso);
-  });
+    if (!Number.isInteger(puesto) || puesto < 1) return "Ese puesto no es válido.";
+    await moverPantalla(id, puesto);
+  }, ["/wrapped"]);
 }
 
 export async function borrarDeWrapped(id: string): Promise<ResultadoPantalla> {

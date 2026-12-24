@@ -210,6 +210,22 @@
   font: inherit;
 }
 
+.puesto {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.puesto select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+  background: var(--azucar);
+  color: inherit;
+  font: inherit;
+}
+
 @media (min-width: 900px) {
   .conVista {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

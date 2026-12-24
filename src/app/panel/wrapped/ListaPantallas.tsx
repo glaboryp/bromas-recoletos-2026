@@ -1,19 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useTransition } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Escena } from "@/components/wrapped/Escena";
-import type { Pantalla } from "@/lib/pantallas";
+import { colocar, type Pantalla } from "@/lib/pantallas";
 import { BotonBorrar } from "../BotonBorrar";
 import estilos from "../panel.module.css";
 import { borrarDeWrapped, moverEnWrapped } from "./acciones";
 
 export function ListaPantallas({ pantallas }: { pantallas: Pantalla[] }) {
   const [error, setError] = useState("");
-  const [moviendo, empezar] = useTransition();
-  const mover = (id: string, paso: -1 | 1) =>
+  const [, empezar] = useTransition();
+  const [orden, ponerOrden] = useOptimistic(pantallas);
+  const mover = (id: string, puesto: number) =>
     empezar(async () => {
-      const resultado = await moverEnWrapped(id, paso);
+      ponerOrden((antes) => colocar(antes, id, puesto));
+      const resultado = await moverEnWrapped(id, puesto);
       setError(resultado.ok ? "" : resultado.error);
     });
 
@@ -21,7 +23,7 @@ export function ListaPantallas({ pantallas }: { pantallas: Pantalla[] }) {
     <>
       {error && <p className="error" role="alert">{error}</p>}
       <ol className={estilos.lista}>
-        {pantallas.map((pantalla, i) => (
+        {orden.map((pantalla, i) => (
           <li key={pantalla.id} className={estilos.pantalla}>
             <div className={estilos.muestra} aria-hidden="true">
               <Escena pantalla={pantalla} quieta />
@@ -30,16 +32,14 @@ export function ListaPantallas({ pantallas }: { pantallas: Pantalla[] }) {
               {pantalla.frase} {pantalla.giro}
             </h2>
             <div className={estilos.acciones}>
-              {i > 0 && (
-                <button type="button" className="enlace" disabled={moviendo} onClick={() => mover(pantalla.id, -1)} aria-label={`Subir ${pantalla.frase}`}>
-                  Subir
-                </button>
-              )}
-              {i < pantallas.length - 1 && (
-                <button type="button" className="enlace" disabled={moviendo} onClick={() => mover(pantalla.id, 1)} aria-label={`Bajar ${pantalla.frase}`}>
-                  Bajar
-                </button>
-              )}
+              <label className={estilos.puesto}>
+                Puesto
+                <select value={i + 1} onChange={(e) => mover(pantalla.id, Number(e.target.value))} aria-label={`Puesto de ${pantalla.frase}`}>
+                  {orden.map((p, j) => (
+                    <option key={p.id}>{j + 1}</option>
+                  ))}
+                </select>
+              </label>
               <Link href={`/panel/wrapped/${pantalla.id}`}>Editar</Link>
               <BotonBorrar nombre={pantalla.frase} accion={borrarDeWrapped.bind(null, pantalla.id)} />
             </div>

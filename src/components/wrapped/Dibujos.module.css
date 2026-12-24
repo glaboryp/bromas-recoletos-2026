@@ -359,8 +359,8 @@
   }
 
   .bufandas[data-largas="true"] li {
-    gap: calc(0.3 * var(--u));
-    font-size: calc(2.1 * var(--u));
+    gap: calc(0.2 * var(--u));
+    font-size: calc(2.3 * var(--u));
   }
 
   .discos {

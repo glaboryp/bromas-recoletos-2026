@@ -62,7 +62,7 @@ export function Musica({ sonando }: { sonando: boolean }) {
 
   useEffect(() => {
     const alPulsar = (e: KeyboardEvent) => {
-      if (e.key.toLowerCase() === "m" && !e.ctrlKey && !e.altKey && !e.metaKey) guardarSilencio(!leerSilencio());
+      if (e.key.toLowerCase() === "m" && !e.repeat && !e.ctrlKey && !e.altKey && !e.metaKey) guardarSilencio(!leerSilencio());
       despertar();
     };
     const alTocar = () => despertar();

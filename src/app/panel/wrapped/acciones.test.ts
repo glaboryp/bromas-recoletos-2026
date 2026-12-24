@@ -20,7 +20,7 @@ const datos: DatosPantalla = { frase: "Lucía lee", giro: "", remate: "", person
 beforeEach(() => {
   vi.resetAllMocks();
   m.haySesion.mockResolvedValue(true);
-  m.guardarPantalla.mockResolvedValue({ ...datos, id: ID, orden: 1 });
+  m.guardarPantalla.mockResolvedValue({ ...datos, id: ID, creada: 1 });
 });
 
 test("sin sesión no se guarda, ni se mueve, ni se borra", async () => {
@@ -37,19 +37,19 @@ test("los datos no válidos no llegan al almacén", async () => {
   expect(m.guardarPantalla).not.toHaveBeenCalled();
 });
 
-test("guardar, mover y borrar renuevan la portada y el Wrapped", async () => {
+test("guardar y borrar renuevan la portada y el Wrapped; mover, solo el Wrapped", async () => {
   expect(await guardarEnWrapped(ID, datos, true)).toEqual({ ok: true });
-  expect(await moverEnWrapped(ID, -1)).toEqual({ ok: true });
+  expect(await moverEnWrapped(ID, 3)).toEqual({ ok: true });
   expect(await borrarDeWrapped(ID)).toEqual({ ok: true });
   expect(m.guardarPantalla).toHaveBeenCalledWith(ID, datos, true);
-  expect(m.moverPantalla).toHaveBeenCalledWith(ID, -1);
+  expect(m.moverPantalla).toHaveBeenCalledWith(ID, 3);
   expect(m.borrarPantalla).toHaveBeenCalledWith(ID);
   const renovadas = [["/"], ["/wrapped"]];
-  expect(m.revalidatePath.mock.calls).toEqual([...renovadas, ...renovadas, ...renovadas]);
+  expect(m.revalidatePath.mock.calls).toEqual([...renovadas, ["/wrapped"], ...renovadas]);
 });
 
-test("mover solo admite un paso", async () => {
-  expect((await moverEnWrapped(ID, 5 as 1)).ok).toBe(false);
+test.each([0, -1, 1.5, NaN, "2"])("mover no admite %s como puesto", async (puesto) => {
+  expect((await moverEnWrapped(ID, puesto as number)).ok).toBe(false);
   expect(m.moverPantalla).not.toHaveBeenCalled();
 });
 
