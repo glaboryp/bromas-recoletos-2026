@@ -1,14 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Logo } from "@/components/Logo";
-import { listarCanciones } from "@/lib/almacen";
+import { hayPantallas, listarCanciones } from "@/lib/almacen";
 import { tituloVisible } from "@/lib/canciones";
 import estilos from "./inicio.module.css";
 
 export const dynamic = "force-static";
 
 export default async function Inicio() {
-  const canciones = await listarCanciones();
+  const [canciones, hayWrapped] = await Promise.all([listarCanciones(), hayPantallas()]);
   return (
     <main className={`pagina ${estilos.inicio}`}>
       <Logo />
@@ -19,6 +19,11 @@ export default async function Inicio() {
           Reyes 2026
         </h1>
         <p>{canciones.length ? "Una canción para cada una. Elige una funda y dale al play." : "Todavía no hay canciones."}</p>
+        {hayWrapped && (
+          <Link href="/wrapped" className={`boton ${estilos.wrapped}`}>
+            Ver el Wrapped
+          </Link>
+        )}
       </div>
       <ul className={estilos.fundas}>
         {canciones.map((cancion, i) => (

@@ -4,8 +4,18 @@
 
 - **Color:** `--verde` #00b597 (fondo), `--tinta` #04302a (texto), `--azucar` #ffffff (hojas de letra y formularios), `--guinda` #c81d33 (reproducir y errores, nada más).
 - **Tipografía:** Bagel Fat One para títulos, Gabarito para leer. Las mismas fuentes en la web y en el PDF (`public/fuentes`, licencia OFL).
-- **Logo:** solo el de texto, "recoletos -centro universitario-". En tinta sobre la web y en su color sobre papel. El icono cuadrado de la casa no se usa.
+- **Logo:** solo el de texto, "recoletos", sin "centro universitario". En tinta sobre la web y en su color sobre papel. El icono cuadrado de la casa no se usa.
 - **Roscón:** agujero vacío, sin nada dentro.
 - **Fundas:** cuadradas, esquinas rectas, sin sombras. La carátula manda y nada se le pone encima.
 - **Papel:** contraportada blanca para gastar poca tinta.
 - **Movimiento:** solo gira el roscón, y se para con `prefers-reduced-motion`.
+
+## Wrapped
+
+**Idea:** el dibujo es el dato. La labor se deshace hasta los puntos que quedan, hay una luna por noche, la bufanda más larga se sale de la pantalla.
+
+- **Fondos:** cinco, sacados de la fruta escarchada: verde, blanco, guinda, naranja #ff9d2e y tinta. Cada uno trae su color de texto y de dibujo (`FONDOS` en `src/lib/pantallas.ts`). Aquí la guinda sí puede ser fondo.
+- **Texto:** un titular grande en Bagel Fat One que ya lleva el nombre y la cifra. Nada de número gigante con etiqueta.
+- **Medidas:** todo en `--u`, el 1 % del ancho de la pantalla, para que tele, móvil y vista previa sean la misma pieza.
+- **Movimiento:** cada dibujo se anima una vez, en menos de 5 segundos, y se queda quieto. Solo el roscón sigue girando.
+- **Iconos:** silueta en un color con un detalle recortado.
