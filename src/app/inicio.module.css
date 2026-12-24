@@ -1,0 +1,125 @@
+.inicio {
+  position: relative;
+  min-height: 100svh;
+}
+
+.roscon {
+  position: absolute;
+  z-index: -1;
+  top: calc(150px + 31vw);
+  right: calc(50% - 50vw - 40vw);
+  width: 76vw;
+  max-width: none;
+  height: auto;
+  animation: girar 90s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.presentacion {
+  padding: 44px 0 0;
+}
+
+.presentacion h1 {
+  font-size: clamp(3.25rem, 15.5vw, 7rem);
+}
+
+.presentacion p {
+  max-width: 10em;
+  margin-top: 32px;
+  font-size: 1.25rem;
+}
+
+.fundas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 80px 16px;
+  margin-top: 170px;
+  padding: 0;
+  list-style: none;
+}
+
+.fundas a {
+  display: block;
+  text-decoration: none;
+}
+
+.funda {
+  position: relative;
+}
+
+.caratula {
+  position: relative;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+.disco {
+  position: absolute;
+  top: -24%;
+  left: 3%;
+  width: 94%;
+  height: auto;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fundas a:hover .disco,
+.fundas a:focus-visible .disco {
+  transform: translateY(-10%) rotate(40deg);
+}
+
+.fundas h2 {
+  margin-top: 12px;
+  font-size: 1.3125rem;
+  line-height: 1.05;
+}
+
+.fundas p {
+  margin-top: 4px;
+}
+
+@media (min-width: 900px) {
+  .presentacion p {
+    max-width: 17em;
+  }
+
+  .roscon {
+    top: -170px;
+    right: calc(50% - 50vw - 60px);
+    width: min(51vw, 740px);
+  }
+
+  .presentacion {
+    padding-top: 90px;
+  }
+
+  .presentacion h1 {
+    font-size: min(8vw, 7rem);
+  }
+
+  .fundas {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 110px 32px;
+    margin-top: 230px;
+  }
+
+  .fundas h2 {
+    font-size: 1.625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roscon {
+    animation: none;
+  }
+
+  .disco {
+    transition: none;
+  }
+}

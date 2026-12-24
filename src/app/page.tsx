@@ -1,8 +1,46 @@
-export default function Inicio() {
+import Image from "next/image";
+import Link from "next/link";
+import { Logo } from "@/components/Logo";
+import { listarCanciones } from "@/lib/almacen";
+import estilos from "./inicio.module.css";
+
+export const dynamic = "force-static";
+
+export default async function Inicio() {
+  const canciones = await listarCanciones();
   return (
-    <main>
-      <h1>Bromas de Reyes 2026</h1>
-      <p>Todavía no hay canciones.</p>
+    <main className={`pagina ${estilos.inicio}`}>
+      <Logo />
+      <Image src="/roscon.svg" alt="" width={740} height={740} unoptimized priority className={estilos.roscon} />
+      <div className={estilos.presentacion}>
+        <h1>
+          Bromas de <br />
+          Reyes 2026
+        </h1>
+        <p>{canciones.length ? "Una canción para cada una. Elige una funda y dale al play." : "Todavía no hay canciones."}</p>
+      </div>
+      <ul className={estilos.fundas}>
+        {canciones.map((cancion, i) => (
+          <li key={cancion.slug}>
+            <Link href={`/canciones/${cancion.slug}`}>
+              <div className={estilos.funda}>
+                <Image src="/roscon.svg" alt="" width={300} height={300} unoptimized className={estilos.disco} />
+                <Image
+                  src={cancion.caratulaUrl}
+                  alt={`Carátula de ${cancion.titulo}`}
+                  width={600}
+                  height={600}
+                  sizes="(min-width: 900px) 270px, 45vw"
+                  priority={i < 2}
+                  className={estilos.caratula}
+                />
+              </div>
+              <h2>{cancion.titulo}</h2>
+              <p>Para {cancion.para}</p>
+            </Link>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
