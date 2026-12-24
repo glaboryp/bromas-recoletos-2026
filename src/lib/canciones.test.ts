@@ -5,14 +5,14 @@ const blob = "https://abc.public.blob.vercel-storage.com/archivos/";
 const buenos = { titulo: "Siete alarmas", para: "Lucía", letra: "Suena", caratulaUrl: `${blob}a.jpg`, audioUrl: `${blob}a.mp3` };
 
 test("el slug quita tildes y signos", () => {
-  expect(crearSlug("¡La Canción de Íñigo!", [])).toBe("la-cancion-de-inigo");
+  expect(crearSlug("¡Íñigo Muñoz!", [])).toBe("inigo-munoz");
 });
 
 test("el slug repetido busca el siguiente número libre", () => {
   expect(crearSlug("Hola", ["hola", "hola-2"])).toBe("hola-3");
 });
 
-test("un título sin letras tiene un slug válido", () => {
+test("un nombre sin letras tiene un slug válido", () => {
   expect(crearSlug("💃", [])).toBe("cancion");
 });
 

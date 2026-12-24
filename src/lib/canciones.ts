@@ -18,9 +18,9 @@ export const queFalta = ({ titulo, caratulaUrl, letra, audioUrl }: Cancion): str
 export const esImprimible = (cancion: Cancion): cancion is Cancion & { caratulaUrl: string } =>
   queFalta(cancion).every((campo) => campo === "audio");
 
-export function crearSlug(titulo: string, ocupados: string[]): string {
+export function crearSlug(para: string, ocupados: string[]): string {
   const base =
-    titulo
+    para
       .normalize("NFD")
       .replace(/\p{M}/gu, "")
       .toLowerCase()

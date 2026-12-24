@@ -62,7 +62,7 @@ export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
     letra,
     caratulaUrl: datos.caratulaUrl ?? null,
     audioUrl: datos.audioUrl ?? null,
-    slug: crearSlug(titulo || para, canciones.map((c) => c.slug)),
+    slug: crearSlug(para, canciones.map((c) => c.slug)),
     creadaEn: new Date().toISOString(),
   };
   await escribir(cancion);

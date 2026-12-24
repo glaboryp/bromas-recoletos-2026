@@ -72,7 +72,7 @@ Rejilla de carátulas con el título y para quién es cada una. Orden: por fecha
 
 - Se entra con una contraseña compartida.
 - Lista de canciones con editar, borrar, descargar QR (PNG) y descargar PDF. Arriba, "Añadir canción" y "Descargar todas en PDF".
-- Formulario: título, para quién, carátula, letra y audio. Para guardar solo es obligatorio «para quién»; el resto se completa después y el panel dice qué falta. La funda se puede descargar cuando hay título, carátula y letra. Sin título, la dirección sale de «para quién».
+- Formulario: título, para quién, carátula, letra y audio. Para guardar solo es obligatorio «para quién»; el resto se completa después y el panel dice qué falta. La funda se puede descargar cuando hay título, carátula y letra.
 - Borrar pide confirmación y avisa de que el QR impreso dejará de funcionar.
 - Muestra el progreso de subida. Si falla, lo dice y conserva lo escrito.
 
@@ -109,7 +109,7 @@ Un almacén público de Vercel Blob, sin base de datos.
 - Por canción: `slug`, `titulo`, `para`, `letra`, `caratulaUrl`, `audioUrl` (o nulo), `creadaEn`.
 - Vercel recomienda tratar los blobs como inmutables, porque al sobrescribir puede servirse contenido antiguo. Cada guardado crea un JSON nuevo, `canciones/<slug>/<timestamp>.json`; vale el más reciente y después se borran los anteriores y los archivos sustituidos. Primero se escribe lo nuevo, luego se borra lo viejo.
 - Las páginas públicas se guardan en caché y se renuevan al guardar o borrar, para gastar pocas operaciones.
-- **Slug:** se genera del título al crear la canción (sin tildes, con sufijo `-2` si se repite) y no cambia nunca.
+- **Slug:** se genera de «para quién» al crear la canción (sin tildes, con sufijo `-2` si se repite) y no cambia nunca.
 - **Base de la URL del QR:** siempre el dominio de producción, aunque el panel se abra desde una vista previa o en local.
 
 ### Archivos

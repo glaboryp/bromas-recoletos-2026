@@ -61,23 +61,23 @@ beforeEach(() => {
 
 test("crear y listar, en orden de creación y con varias páginas de resultados", async () => {
   for (const n of ["1", "2", "3"]) {
-    await crearCancion({ ...datos(n), titulo: `Canción ${4 - Number(n)}` });
+    await crearCancion({ ...datos(n), para: `Persona ${4 - Number(n)}` });
     vi.advanceTimersByTime(10);
   }
-  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["cancion-3", "cancion-2", "cancion-1"]);
+  expect((await listarCanciones()).map((c) => c.slug)).toEqual(["persona-3", "persona-2", "persona-1"]);
 });
 
-test("dos canciones con el mismo título no se pisan", async () => {
+test("dos canciones para el mismo nombre no se pisan", async () => {
   await crearCancion(datos("1"));
-  expect((await crearCancion(datos("2"))).slug).toBe("siete-alarmas-2");
+  expect((await crearCancion(datos("2"))).slug).toBe("lucia-2");
   expect(await listarCanciones()).toHaveLength(2);
 });
 
-test("editar conserva slug y fecha aunque cambie el título", async () => {
+test("editar conserva slug y fecha aunque cambien el título y el nombre", async () => {
   const antes = await crearCancion(datos());
   vi.advanceTimersByTime(10);
-  await editarCancion(antes.slug, { ...datos(), titulo: "Otro" });
-  expect(await obtenerCancion(antes.slug)).toEqual({ ...antes, titulo: "Otro" });
+  await editarCancion(antes.slug, { ...datos(), titulo: "Otro", para: "Otra" });
+  expect(await obtenerCancion(antes.slug)).toEqual({ ...antes, titulo: "Otro", para: "Otra" });
 });
 
 test("editar escribe la versión nueva antes de borrar la anterior y respeta los archivos", async () => {
@@ -157,7 +157,7 @@ test("si falla la limpieza, el cambio queda guardado", async () => {
 
 test("borrar elimina todas las versiones y sus archivos", async () => {
   const { slug } = await crearCancion(datos("1"));
-  await crearCancion({ ...datos("2"), titulo: "Queda" });
+  await crearCancion({ ...datos("2"), para: "Queda" });
   nube.set(`dev/canciones/${slug}/900.json`, "{}");
   await borrarCancion(slug);
   expect([...nube.keys()].sort()).toEqual(["dev/archivos/2.jpg", "dev/archivos/2.mp3", "dev/canciones/queda/1000.json"]);
