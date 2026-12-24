@@ -1,0 +1,115 @@
+:root {
+  --verde: #00b597;
+  --tinta: #04302a;
+  --azucar: #ffffff;
+  --guinda: #c81d33;
+  --margen: 20px;
+}
+
+@media (min-width: 900px) {
+  :root {
+    --margen: 48px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--verde);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  color: var(--tinta);
+  font: 1.125rem/1.5 var(--texto), sans-serif;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--titulo), sans-serif;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tinta);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--tinta);
+  color: var(--azucar);
+}
+
+.pagina {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px var(--margen) 80px;
+}
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tinta);
+  color: var(--azucar);
+  text-decoration: none;
+}
+
+.boton:hover {
+  background: #0a4a41;
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-decoration: underline;
+}
+
+.error {
+  color: var(--guinda);
+}

@@ -131,7 +131,7 @@ Un almacén público de Vercel Blob, sin base de datos.
 Decisión delegada. Se define en la fase de diseño con las skills que pidió la usuaria: `impeccable`, `design-taste-frontend` y `ui-ux-pro-max`. Condiciones:
 
 - Mundo del vinilo y tono de broma entre amigas, sin parecer una plantilla.
-- El logo de Recoletos (casa con forma de R, trazo verde) aparece en la web y en la contraportada. Sus colores no son obligatorios. Los originales están en `docs/logo/`; el icono se redibuja en SVG, fiel al original, para que salga nítido en papel.
+- El logo de texto de Recoletos (`docs/logo/texto.webp`) aparece en la web y en la contraportada. El icono cuadrado de la casa no se usa en ningún sitio (decisión de la usuaria). Dirección aprobada en `DESIGN.md`.
 - La web y la funda impresa comparten tipografía y estilo.
 - Las carátulas son las protagonistas: el resto no compite con ellas.
 - Contraste AA, uso con teclado y respeto a `prefers-reduced-motion`.

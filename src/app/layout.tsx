@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import { SITIO } from "@/lib/sitio";
+import "./globals.css";
+
+const titulo = localFont({ src: "../../public/fuentes/titulo.ttf", variable: "--titulo" });
+const texto = localFont({ src: "../../public/fuentes/texto.ttf", variable: "--texto" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITIO),
@@ -10,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="es">
+    <html lang="es" className={`${titulo.variable} ${texto.variable}`}>
       <body>{children}</body>
     </html>
   );
