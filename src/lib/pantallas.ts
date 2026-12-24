@@ -9,15 +9,20 @@ export const FONDOS = {
 };
 export const ICONOS = ["pez", "carne", "pera", "luna", "libro", "guitarra", "volante", "flexo", "nota", "ovillo", "vaso", "gafas", "silla", "microfono", "taladro", "mitra", "estrella"] as const;
 
+// Drawings with nothing to fill in.
+export const SIN_DATOS = ["roscon", "punto", "copas", "coche", "premio", "obras", "metaverso", "coro", "guitarra", "papamovil", "camiseta"] as const;
+
 export type Fondo = keyof typeof FONDOS;
 export type Icono = (typeof ICONOS)[number];
 export type Dibujo =
-  | { tipo: "roscon" }
+  | { tipo: (typeof SIN_DATOS)[number] }
   | { tipo: "monton"; icono: Icono; cantidad: number }
   | { tipo: "bufandas"; filas: { nombre: string; cifra: string }[] }
   | { tipo: "discos"; discos: { icono: Icono; nombre: string }[] }
-  | { tipo: "punto" }
-  | { tipo: "colchon"; noches: number };
+  | { tipo: "colchon"; noches: number }
+  | { tipo: "libros"; cantidad: number }
+  | { tipo: "contador"; hasta: number; unidad: string }
+  | { tipo: "tele"; rotulo: string };
 export type DatosPantalla = { frase: string; giro: string; remate: string; personas: string[]; fondo: Fondo; dibujo: Dibujo };
 export type Pantalla = DatosPantalla & { id: string; creada: number };
 
@@ -45,22 +50,37 @@ const texto = (v: unknown) => (typeof v === "string" ? v.normalize("NFC").trim()
 const objeto = (v: unknown) => (v ?? {}) as Record<string, unknown>;
 const lista = (v: unknown) => (Array.isArray(v) ? v.map(objeto) : []);
 const esIcono = (v: unknown): v is Icono => ICONOS.includes(v as Icono);
-const delUnoAlCien = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= 100;
-const PEGA_NUMERO = "que ser un número entero del 1 al 100, sin puntos ni comas.";
+const delUnoAl = (tope: number, v: unknown): v is number => Number.isInteger(v) && (v as number) >= 1 && (v as number) <= tope;
+const delUnoAlCien = (v: unknown): v is number => delUnoAl(100, v);
+const pegaNumero = (tope: number) => `que ser un número entero del 1 al ${tope}, sin puntos ni comas.`;
 
 function validarDibujo(entrada: unknown): Dibujo | string {
   const d = objeto(entrada);
+  const sinDatos = SIN_DATOS.find((tipo) => tipo === d.tipo);
+  if (sinDatos) return { tipo: sinDatos };
   switch (d.tipo) {
-    case "roscon":
-    case "punto":
-      return { tipo: d.tipo };
     case "monton":
       if (!esIcono(d.icono)) return "Elige un icono.";
-      if (!delUnoAlCien(d.cantidad)) return `La cantidad tiene ${PEGA_NUMERO}`;
+      if (!delUnoAlCien(d.cantidad)) return `La cantidad tiene ${pegaNumero(100)}`;
       return { tipo: "monton", icono: d.icono, cantidad: d.cantidad };
     case "colchon":
-      if (!delUnoAlCien(d.noches)) return `Las noches tienen ${PEGA_NUMERO}`;
+      if (!delUnoAlCien(d.noches)) return `Las noches tienen ${pegaNumero(100)}`;
       return { tipo: "colchon", noches: d.noches };
+    case "libros":
+      if (!delUnoAlCien(d.cantidad)) return `Los libros tienen ${pegaNumero(100)}`;
+      return { tipo: "libros", cantidad: d.cantidad };
+    case "contador": {
+      const unidad = texto(d.unidad);
+      if (!delUnoAl(999999, d.hasta)) return `La cifra tiene ${pegaNumero(999999)}`;
+      if (unidad.length > 20) return "En la unidad caben 20 caracteres.";
+      return { tipo: "contador", hasta: d.hasta, unidad };
+    }
+    case "tele": {
+      const rotulo = texto(d.rotulo);
+      if (!rotulo) return "A la tele le falta el rótulo.";
+      if (rotulo.length > 20) return "En el rótulo caben 20 caracteres.";
+      return { tipo: "tele", rotulo };
+    }
     case "bufandas": {
       const filas = lista(d.filas).map((f) => ({ nombre: texto(f.nombre), cifra: texto(f.cifra) }));
       if (filas.length < 2 || filas.length > 5) return "Pon entre 2 y 5 bufandas.";

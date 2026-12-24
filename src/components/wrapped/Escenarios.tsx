@@ -1,0 +1,570 @@
+import type { CSSProperties, ReactNode } from "react";
+import estilos from "./Escenarios.module.css";
+
+const variables = (v: Record<string, string | number>) => v as CSSProperties;
+
+const TINTA = "#04302a";
+const GUINDA = "#c81d33";
+const NARANJA = "#ff9d2e";
+const VERDE = "#00b597";
+const ORO = "#ffcf6b";
+const ROSA = "#ffd9df";
+const AZUL = "#5aa9e6";
+const PIELES = ["#f4c9a4", "#d99a6c", "#8f5a3c"];
+
+/* Wide scenes. Phones only see the middle 100 units, so what matters goes there and the sides are extra. */
+const Escenario = ({ children, desborda }: { children: ReactNode; desborda?: boolean }) => (
+  <svg className={estilos.escenario} data-desborda={desborda} viewBox="0 0 400 130" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const Lateral = ({ children }: { children: ReactNode }) => (
+  <svg className={estilos.lateral} viewBox="0 0 320 300" preserveAspectRatio="xMidYMid" aria-hidden="true">
+    {children}
+  </svg>
+);
+
+const Estrella = ({ x, y, lado, ...resto }: { x: number; y: number; lado: number; fill?: string }) => (
+  <path transform={`translate(${x} ${y}) scale(${lado / 100}) translate(-50 -50)`} d="M50 6 62 36 94 38 69 58 77 89 50 72 23 89 31 58 6 38 38 36Z" strokeLinejoin="round" {...resto} />
+);
+
+const Copa = ({ x, jubilada }: { x: number; jubilada?: boolean }) => (
+  <g transform={`translate(${x} 122)`}>
+    <g className={estilos.cojear} style={variables({ "--a": `${(x % 7) * -0.13}s` })}>
+      <path d="M-21 -84H21Q23 -40 3 -36V-6Q18 -5 18 0H-18Q-18 -5 -3 -6V-36Q-23 -40 -21 -84Z" fill="#dff3f7" stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M-20 -70H20Q18 -43 0 -42 -18 -43 -20 -70Z" fill={AZUL} opacity="0.55" />
+      <g fill="none" stroke={TINTA} strokeWidth="2" strokeLinecap="round">
+        <circle cx="-7" cy="-62" r="5.5" fill="#ffffff" />
+        <circle cx="7" cy="-62" r="5.5" fill="#ffffff" />
+        <path d="M-1.5 -62H1.5M-5 -51q5 4 10 0" />
+        <path d="M-21 -56q-9 6 -8 20M-29 -36V0M-29 -36q0 -6 -6 -6" strokeWidth="2.6" />
+      </g>
+      <path d="M-8.5 -62h3M5.5 -62h3" stroke={TINTA} strokeWidth="3.4" strokeLinecap="round" />
+      {jubilada && (
+        <g>
+          <path d="M20 -56q10 6 9 24" fill="none" stroke={TINTA} strokeWidth="2.6" strokeLinecap="round" />
+          <path d="M24 -26v-5h9v5" fill="none" stroke={TINTA} strokeWidth="2.4" />
+          <rect x="17" y="-26" width="24" height="18" rx="2.5" fill={GUINDA} stroke={TINTA} strokeWidth="2.4" />
+          <path d="M23 -26v18M35 -26v18" stroke={TINTA} strokeWidth="1.8" />
+        </g>
+      )}
+    </g>
+  </g>
+);
+
+const Vaso = ({ x, color, a }: { x: number; color: string; a: number }) => (
+  <g className={estilos.caer} style={variables({ "--a": `${a}s` })}>
+    <g transform={`translate(${x} 122)`}>
+      <path d="M-18 -52H18L14 0H-14Z" fill="#ffffff" stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M-16.6 -38H16.6L13.2 -1.5H-13.2Z" fill={color} />
+      <path d="M-6 -28v3M6 -28v3" stroke={TINTA} strokeWidth="3.4" strokeLinecap="round" />
+      <path d="M-6 -18q6 7 12 0Z" fill={TINTA} stroke={TINTA} strokeWidth="1.6" strokeLinejoin="round" />
+    </g>
+  </g>
+);
+
+const BANDERINES = [GUINDA, NARANJA, VERDE, ORO, AZUL];
+
+export const Copas = () => (
+  <Escenario>
+    <path d="M0 12Q200 40 400 12" fill="none" stroke={TINTA} strokeWidth="1.4" />
+    {Array.from({ length: 26 }, (_, i) => {
+      const x = i * 16;
+      const y = 12 + 56 * (x / 400) * (1 - x / 400);
+      return <path key={i} d={`M${x - 5.5} ${y}h11l-5.5 12Z`} fill={BANDERINES[i % 5]} />;
+    })}
+    <path d="M-10 122H410V140H-10Z" fill={NARANJA} />
+    <g className={estilos.marcharse}>
+      {[20, 72, 122].map((x) => (
+        <Copa key={x} x={x} />
+      ))}
+      <Copa x={180} jubilada />
+    </g>
+    {[246, 292, 336, 380].map((x, i) => (
+      <Vaso key={x} x={x} color={[VERDE, NARANJA, GUINDA, AZUL][i]} a={1.6 + i * 0.22} />
+    ))}
+  </Escenario>
+);
+
+/* Each copy is the same shape, larger by a fixed ratio, so growing by that ratio loops without a jump. */
+const haciaTi = (pieza: (escala: number, i: number) => ReactNode) => Array.from({ length: 11 }, (_, i) => pieza(1.6 ** (i - 6), i));
+
+export const Coche = () => (
+  <Escenario>
+    <path d="M-10 46Q40 26 90 42T200 40 300 40T410 42V140H-10Z" fill={VERDE} />
+    <circle cx="240" cy="25" r="11" fill={ORO} />
+    <path d="M200 40 -120 140H520Z" fill={TINTA} />
+    <g className={estilos.carretera}>
+      {haciaTi((s, i) => (
+        <path key={i} d={`M${200 - s * 1.1} ${40 + s * 9}h${s * 2.2}l${s * 0.7} ${s * 3.4}h${-s * 3.6}Z`} fill="#ffffff" />
+      ))}
+    </g>
+    <g className={estilos.cono}>
+      <path d="M-6 0 -1.6 -15H1.6L6 0Z" fill={GUINDA} />
+      <path d="M-4.4 -5.5 -3 -10H3L4.4 -5.5Z" fill="#ffffff" />
+      <path d="M-9 0H9V3H-9Z" fill={GUINDA} />
+    </g>
+    <path d="M-10 -10H410V4Q200 -3 -10 4Z" fill="#0b4a41" />
+    <g className={estilos.colgante}>
+      <path d="M200 0V12" stroke={ORO} strokeWidth="1.4" />
+      <rect x="182" y="10" width="36" height="11" rx="5.5" fill="#0b4a41" stroke="#ffffff" strokeWidth="1.4" />
+    </g>
+    <path d="M-10 108Q90 92 200 92T410 108V140H-10Z" fill="#0b4a41" />
+    <rect x="222" y="56" width="22" height="22" rx="2" fill={VERDE} stroke="#ffffff" strokeWidth="1.6" />
+    <path d="M229 61v12h8" fill="none" stroke="#ffffff" strokeWidth="3.4" />
+    <g className={estilos.volantazo}>
+      <circle cx="200" cy="124" r="37" fill="none" stroke="#0a1f1c" strokeWidth="8.5" />
+      <circle cx="200" cy="124" r="37" fill="none" stroke="#ffffff" strokeWidth="0.8" strokeDasharray="2 3" />
+      <path d="M165 122H235M200 124V160" stroke="#0a1f1c" strokeWidth="8" />
+      <circle cx="200" cy="124" r="12" fill={GUINDA} />
+      <g fill={PIELES[0]} stroke={TINTA} strokeWidth="1.6">
+        <rect x="158" y="96" width="16" height="22" rx="7" transform="rotate(38 166 107)" />
+        <rect x="226" y="96" width="16" height="22" rx="7" transform="rotate(-38 234 107)" />
+      </g>
+      <path d="M161 105l8 5M164 100l8 5M239 105l-8 5M236 100l-8 5" stroke={TINTA} strokeWidth="1.4" />
+    </g>
+    <g className={estilos.sudor} fill={AZUL}>
+      <path d="M150 74q5 7 0 9.5q-5 -2.5 0 -9.5ZM158 62q4 6 0 8q-4 -2 0 -8ZM249 66q4 6 0 8q-4 -2 0 -8Z" />
+    </g>
+  </Escenario>
+);
+
+const Fotografo = ({ x, a }: { x: number; a: number }) => (
+  <g>
+    <path d={`M${x - 24} 140Q${x - 22} 114 ${x} 112Q${x + 22} 114 ${x + 24} 140Z`} fill={TINTA} />
+    <circle cx={x} cy="103" r="11" fill={TINTA} />
+    <rect x={x - 11} y="82" width="22" height="14" rx="3" fill={TINTA} stroke="#ffffff" strokeWidth="1.2" />
+    <circle cx={x} cy="89" r="4" fill="#ffffff" />
+    <g className={estilos.flash} style={variables({ "--a": `${a}s` })}>
+      <path d={`M${x} 62l3 14 14 3 -14 3 -3 14 -3 -14 -14 -3 14 -3Z`} fill="#ffffff" />
+    </g>
+  </g>
+);
+
+export const Premio = () => (
+  <Escenario desborda>
+    <g className={estilos.foco}>
+      <path d="M60 -150 176 130H258Z" fill="#ffffff" opacity="0.14" />
+    </g>
+    <g className={`${estilos.foco} ${estilos.focoDos}`}>
+      <path d="M340 -150 142 130H224Z" fill="#ffffff" opacity="0.14" />
+    </g>
+    <path d="M160 106H240V140H160Z" fill="#ffffff" />
+    <path d="M154 100H246V108H154Z" fill={ROSA} />
+    <text x="200" y="124" textAnchor="middle" className={estilos.rotulo} fontSize="13" fill={GUINDA}>
+      2026
+    </text>
+    <g className={estilos.trofeo}>
+      <g stroke={TINTA} strokeWidth="2.4" strokeLinejoin="round">
+        <path d="M174 34H160Q158 62 180 64M226 34H240Q242 62 220 64" fill="none" stroke={TINTA} strokeWidth="9" />
+        <path d="M174 34H160Q158 62 180 64M226 34H240Q242 62 220 64" fill="none" stroke={ORO} strokeWidth="4.4" />
+        <path d="M172 22H228Q230 74 206 80V90H218V100H182V90H194V80Q170 74 172 22Z" fill={ORO} />
+        <ellipse cx="200" cy="22" rx="28" ry="5" fill={NARANJA} />
+      </g>
+      <path d="M190 60q10 8 20 0" fill="none" stroke={TINTA} strokeWidth="2.6" strokeLinecap="round" />
+      <path d="M181 34q-3 14 2 26" fill="none" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
+    </g>
+    <g className={estilos.gafas}>
+      <path d="M168 40H232" stroke={TINTA} strokeWidth="3" />
+      <path d="M176 38H198V46Q196 56 187 56T176 46ZM202 38H224V46Q222 56 213 56T202 46Z" fill={TINTA} />
+      <path d="M180 42l6 0M206 42l6 0" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+    </g>
+    {[14, 62, 110, 156, 244, 290, 338, 386].map((x, i) => (
+      <Fotografo key={x} x={x} a={2 + ((i * 5) % 8) * 0.23} />
+    ))}
+  </Escenario>
+);
+
+export const Metaverso = () => (
+  <Escenario>
+    <defs>
+      <clipPath id="sol">
+        <path d="M140 -20H260V28H140ZM140 31H260V36H140ZM140 39H260V43H140ZM140 47H260V50H140Z" />
+      </clipPath>
+    </defs>
+    <circle cx="200" cy="50" r="48" fill={GUINDA} clipPath="url(#sol)" />
+    <path d="M-10 52H410V140H-10Z" fill="#06433a" />
+    <g stroke={VERDE} strokeWidth="1.1">
+      {Array.from({ length: 33 }, (_, i) => (
+        <path key={i} d={`M${200 + (i - 16) * 11} 52L${200 + (i - 16) * 62} 140`} />
+      ))}
+      <path d="M-10 52H410" strokeWidth="1.8" />
+    </g>
+    <g className={estilos.rejilla}>
+      {haciaTi((s, i) => (
+        <path key={i} d={`M-10 ${52 + s * 5}H410V${52 + s * 5.28}H-10Z`} fill={VERDE} />
+      ))}
+    </g>
+    <g stroke={ORO} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" fill="none">
+      <path d="M214 62V122M214 92H242V122M206 98V126M206 98H234V126M214 92 206 98M242 92 234 98" />
+      <path d="M214 62H214M206 66 214 62V80L206 84Z" fill={ORO} />
+    </g>
+    <g className={estilos.sentarse}>
+      <g stroke={TINTA} strokeWidth="1.8" strokeLinejoin="round">
+        <path d="M-15 8Q-16 34 -10 38H10Q16 34 15 8Q0 0 -15 8Z" fill={NARANJA} />
+        <circle cy="-8" r="15" fill={PIELES[0]} />
+        <path d="M-15 -11Q-14 -27 0 -27T15 -11Q8 -19 -15 -11Z" fill={GUINDA} />
+        <rect x="-16" y="-14" width="32" height="13" rx="5" fill="#ffffff" />
+        <circle cx="-23" cy="20" r="5" fill={PIELES[0]} />
+        <circle cx="23" cy="20" r="5" fill={PIELES[0]} />
+      </g>
+      <path d="M-10 -7.5H10" stroke={VERDE} strokeWidth="3" strokeLinecap="round" />
+      <ellipse cy="4" rx="4" ry="2.8" fill={TINTA} />
+    </g>
+    <g className={estilos.aviso} transform="translate(5 0)">
+      <rect x="150" y="8" width="88" height="38" rx="3" fill="#ffffff" stroke={TINTA} strokeWidth="1.6" />
+      <path d="M150 11a3 3 0 0 1 3 -3h82a3 3 0 0 1 3 3v7H150Z" fill={NARANJA} />
+      <path d="M229 10.5l5 5M234 10.5l-5 5" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
+      <text x="194" y="29" textAnchor="middle" className={estilos.rotulo} fontSize="8.5" fill={TINTA}>
+        Error al sentarse
+      </text>
+      <rect x="172" y="32.5" width="44" height="10" rx="5" fill={VERDE} />
+      <text x="194" y="40" textAnchor="middle" fontSize="6.5" fontWeight="700" fill={TINTA}>
+        Reintentar
+      </text>
+    </g>
+  </Escenario>
+);
+
+const Hueco = ({ x, y, fondo }: { x: number; y: number; fondo: string }) => (
+  <path
+    d={`M${x - 11} ${y}V${y - 12}Q${x - 11} ${y - 21} ${x} ${y - 21}T${x + 11} ${y - 12}V${y}M${x + 7.5} ${y - 30}a7.5 7.5 0 1 1 -15 0a7.5 7.5 0 1 1 15 0`}
+    fill={fondo}
+    stroke={TINTA}
+    strokeWidth="1.6"
+    strokeDasharray="3 2.6"
+  />
+);
+const NOTA = "M0 0a4.5 3.5 0 1 1 -1 -2.5V-20l11 -3v5l-8.5 2.4V0Z";
+
+const GRADAS = [
+  { y: 54, detras: NARANJA, delante: "#ffb35c", sitios: Array.from({ length: 15 }, (_, i) => 4 + i * 28) },
+  { y: 84, detras: "#ffb35c", delante: "#ffca8c", sitios: Array.from({ length: 14 }, (_, i) => 18 + i * 28) },
+  { y: 114, detras: "#ffca8c", delante: "#ffffff", sitios: [4, 32, 60, 88, 116, 144, 256, 284, 312, 340, 368, 396] },
+];
+
+export const Coro = () => (
+  <Escenario>
+    {GRADAS.map(({ y, detras, delante, sitios }) => (
+      <g key={y}>
+        {sitios.map((x) => (
+          <Hueco key={x} x={x} y={y} fondo={detras} />
+        ))}
+        <path d={`M-10 ${y}H410V140H-10Z`} fill={delante} />
+      </g>
+    ))}
+    <g className={estilos.cantar}>
+      <path d="M212 114V98Q212 86 226 86T240 98V114Z" fill={GUINDA} />
+      <path d="M216 114V106H236V114Z" fill="#ffffff" stroke={TINTA} strokeWidth="1.4" />
+      <path d="M214 82Q210 60 226 60T238 82Z" fill={TINTA} />
+      <circle cx="226" cy="75" r="10" fill={PIELES[0]} />
+      <path d="M216 73Q218 63 226 64T236 73Q228 70 216 73Z" fill={TINTA} />
+      <path d="M222 74v1.5M230 74v1.5" stroke={TINTA} strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse className={estilos.boca} cx="226" cy="80" rx="3" ry="3.2" fill={GUINDA} />
+    </g>
+    {[0, 1, 2].map((i) => (
+      <g key={i} transform={`translate(${[243, 208, 236][i]} ${[62, 52, 34][i]})`}>
+        <path d={NOTA} fill={GUINDA} className={estilos.nota} style={variables({ "--a": `${1 + i * 0.6}s` })} />
+      </g>
+    ))}
+    <g>
+      <path d="M158 140V122Q158 104 176 104T194 122V140Z" fill={TINTA} />
+      <path d="M165 96Q163 78 176 78T187 96Q184 102 176 102T165 96Z" fill="#6b3a1e" />
+      <g className={estilos.batuta}>
+        <path d="M190 114 205 100" stroke={TINTA} strokeWidth="8" strokeLinecap="round" />
+        <path d="M206 99 217 80" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+        <circle cx="206" cy="99" r="4.2" fill={PIELES[0]} />
+      </g>
+      <g className={`${estilos.batuta} ${estilos.otroBrazo}`}>
+        <path d="M162 114 147 100" stroke={TINTA} strokeWidth="8" strokeLinecap="round" />
+        <circle cx="146" cy="99" r="4.2" fill={PIELES[0]} />
+      </g>
+    </g>
+  </Escenario>
+);
+
+const CUERDAS = [50, 58, 66, 74, 82, 90];
+
+export const Guitarra = () => (
+  <Escenario>
+    <path d="M118 34C140 8 186 8 206 20 224 29 238 26 262 18 320 -2 372 22 372 70S320 146 262 122C238 114 224 111 206 120 186 132 140 132 118 106Z" fill={NARANJA} stroke={TINTA} strokeWidth="3" />
+    <path d="M-10 44H150V96H-10Z" fill="#7a3d1c" stroke={TINTA} strokeWidth="3" />
+    <path d="M6 44V96M42 44V96M76 44V96M108 44V96M138 44V96" stroke={ORO} strokeWidth="2.2" />
+    <g fill="#ffffff">
+      <circle cx="59" cy="70" r="3.5" />
+      <circle cx="123" cy="62" r="3" />
+      <circle cx="123" cy="78" r="3" />
+    </g>
+    <circle cx="200" cy="70" r="39" fill={GUINDA} />
+    <circle cx="200" cy="70" r="35" fill={ORO} />
+    <circle cx="200" cy="70" r="30" fill={TINTA} />
+    <path d="M300 40H316V100H300Z" fill="#7a3d1c" stroke={TINTA} strokeWidth="2.4" />
+    {CUERDAS.map((y, i) => (
+      <path key={y} className={estilos.cuerda} style={variables({ "--a": `${0.7 + i * 0.09}s`, transformOrigin: `0 ${y}px` })} d={`M-10 ${y}Q150 ${y} 308 ${y}`} stroke="#ffffff" strokeWidth={2.4 - i * 0.25} fill="none" />
+    ))}
+    {CUERDAS.map((y, i) => (
+      <path key={y} className={estilos.onda} style={variables({ "--a": `${0.7 + i * 0.09}s`, transformOrigin: `0 ${y}px` })} d={`M-10 ${y}H138Q222 ${y + 13} 308 ${y}`} stroke="#ffffff" strokeWidth={2.4 - i * 0.25} fill="none" />
+    ))}
+    <g className={estilos.pua}>
+      <path d="M230 82Q216 100 220 108T244 108 230 82Z" transform="rotate(180 231 97)" fill={VERDE} stroke={TINTA} strokeWidth="2.4" strokeLinejoin="round" />
+    </g>
+    {[0, 1, 2, 3].map((i) => (
+      <g key={i} transform={`translate(${[176, 214, 252, 150][i]} ${[34, 26, 40, 24][i]}) scale(1.1)`}>
+        <path d={NOTA} fill={[TINTA, GUINDA, TINTA, TINTA][i]} className={estilos.nota} style={variables({ "--a": `${1.1 + i * 0.5}s` })} />
+      </g>
+    ))}
+  </Escenario>
+);
+
+const Bandera = ({ x, y, a }: { x: number; y: number; a: number }) => (
+  <g className={estilos.ondear} style={variables({ "--a": `${a}s`, transformOrigin: `${x}px ${y}px` })}>
+    <path d={`M${x} ${y}V${y - 34}`} stroke={TINTA} strokeWidth="1.6" strokeLinecap="round" />
+    <path d={`M${x + 0.8} ${y - 34}h9v14h-9Z`} fill={ORO} />
+    <path d={`M${x + 9.8} ${y - 34}h9v14h-9Z`} fill="#ffffff" />
+  </g>
+);
+
+export const Papamovil = () => (
+  <Escenario>
+    <g fill="#038f78">
+      <path d="M-10 92V70H14V52H22V70H40V46H52V92ZM52 92V62H66V18L72 10 78 18V62H92V92Z" />
+      <path d="M262 92V20H276V92ZM284 92V12L298 8V92ZM306 92V16H320V92ZM328 92V8Q335 2 342 8V92ZM350 92V60H372V74H410V92Z" />
+      <path d="M96 92V56H112V50H128V44H150V50H166V56H182V92H172V74A6.5 6.5 0 0 0 159 74V92H150V72A9 9 0 0 0 130 72V92H120V74A6.5 6.5 0 0 0 107 74V92Z" />
+    </g>
+    <path d="M-10 92H410V140H-10Z" fill={TINTA} />
+    <path d="M-10 104H410" stroke="#ffffff" strokeWidth="1.6" strokeDasharray="12 9" />
+    <g className={estilos.llegar}>
+      <g className={estilos.traqueteo}>
+        <path d="M184 66V28Q184 22 190 22H232Q238 22 239 28L243 66Z" fill="#dff3f7" stroke={TINTA} strokeWidth="2" />
+        <path d="M197 68V50Q197 41 209 41T221 50V68Z" fill="#ffffff" stroke={TINTA} strokeWidth="1.6" />
+        <path d="M209 46v12M205 50h8" stroke={ORO} strokeWidth="2" />
+        <circle cx="209" cy="34" r="7.5" fill={PIELES[0]} stroke={TINTA} strokeWidth="1.4" />
+        <path d="M202 31Q203 25.5 209 25.5T216 31Z" fill="#ffffff" stroke={TINTA} strokeWidth="1.2" />
+        <path d="M206.5 34v0.8M211.5 34v0.8M206 37.5q3 2.5 6 0" fill="none" stroke={TINTA} strokeWidth="1.4" strokeLinecap="round" />
+        <g className={estilos.saludar}>
+          <path d="M219 52 230 40" stroke="#ffffff" strokeWidth="5" strokeLinecap="round" />
+          <circle cx="231" cy="38" r="3.2" fill={PIELES[0]} />
+        </g>
+        <path d="M148 94V74Q148 66 158 66H246L262 76Q268 78 268 84V94Z" fill="#ffffff" stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M148 82H268" stroke={ORO} strokeWidth="2.4" />
+        <path d="M262 80h6" stroke={ORO} strokeWidth="4" />
+        {[170, 246].map((x) => (
+          <g key={x}>
+            <circle cx={x} cy="95" r="10" fill={TINTA} stroke="#ffffff" strokeWidth="1.6" />
+            <circle cx={x} cy="95" r="4" fill="#ffffff" />
+          </g>
+        ))}
+      </g>
+    </g>
+    {Array.from({ length: 17 }, (_, i) => {
+      const x = 4 + i * 24.5;
+      const voluntaria = i === 7 || i === 9;
+      return (
+        <g key={i}>
+          {i % 2 === 0 && Math.abs(x - 202) > 60 && <Bandera x={x + 9} y={122} a={-0.17 * i} />}
+          <path d={`M${x - 12} 142V130Q${x - 12} 122 ${x} 122T${x + 12} 130V142Z`} fill={voluntaria ? NARANJA : [GUINDA, "#ffffff", AZUL, ROSA][i % 4]} />
+          <circle cx={x} cy="114" r="8.5" fill={["#6b3a1e", "#c98232", "#0a1f1c"][i % 3]} />
+          {voluntaria && (
+            <>
+              <path d={`M${x - 9} 112Q${x - 8} 104 ${x} 104T${x + 9} 112Z`} fill={ORO} />
+              <path d={`M${x - 11.5} 133H${x + 11.5}`} stroke="#ffffff" strokeWidth="4" />
+            </>
+          )}
+        </g>
+      );
+    })}
+  </Escenario>
+);
+
+export const Obras = () => (
+  <Lateral>
+    <g className={estilos.temblor}>
+      <path className={estilos.soloTele} d="M-27 -200H720V-30H-27Z" fill="#ffffff" />
+      <path d="M-27 -40H720V34H-27Z" fill="#ffffff" />
+      <path d="M-27 34H720V44H-27Z" fill={GUINDA} />
+      <path d="M84 44l-9 13 8 9 -10 14M84 44l12 10 -4 12" fill="none" stroke={TINTA} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+    </g>
+    <g className={estilos.broca}>
+      <path className={estilos.soloTele} d="M72 -200H96V-30H72Z" fill={TINTA} />
+      <path d="M72 -40H96V6H72Z" fill={TINTA} />
+      <path d="M78 6H90V60L84 74 78 60Z" fill={AZUL} stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" />
+      <path d="M78 18l12 8M78 32l12 8M78 46l12 8" stroke={TINTA} strokeWidth="2.6" />
+    </g>
+    {[58, 74, 92, 104, 118, 46].map((x, i) => (
+      <rect key={x} x={x} y="60" width={5 + (i % 3) * 3} height={5 + (i % 3) * 3} fill="#ffffff" className={estilos.cascote} style={variables({ "--a": `${i * 0.37}s` })} />
+    ))}
+    <path d="M206 44V74" stroke={TINTA} strokeWidth="3" />
+    <g className={estilos.temblor}>
+      <path d="M126 104 206 70 286 104" fill="none" stroke={TINTA} strokeWidth="3" />
+      <rect x="112" y="104" width="188" height="172" fill="#ffffff" stroke={TINTA} strokeWidth="3" />
+      <text x="206" y="222" textAnchor="middle" className={estilos.rotulo} fontSize="66" fill={GUINDA}>
+        2027
+      </text>
+      <text x="206" y="256" textAnchor="middle" className={estilos.rotulo} fontSize="25" fill={TINTA}>
+        ¿ahora sí?
+      </text>
+      {[2026, 2025, 2024, 2023].map((anio, i) => (
+        <g key={anio} className={estilos.hoja} style={variables({ "--a": `${3.4 - i * 0.8}s` })}>
+          <rect x="112" y="104" width="188" height="172" fill="#ffffff" stroke={TINTA} strokeWidth="3" />
+          <text x="206" y="222" textAnchor="middle" className={estilos.rotulo} fontSize="66" fill={TINTA}>
+            {anio}
+          </text>
+          <text x="206" y="256" textAnchor="middle" className={estilos.rotulo} fontSize="25" fill={TINTA}>
+            obras
+          </text>
+        </g>
+      ))}
+      <path d="M112 104H300V146H112Z" fill={GUINDA} stroke={TINTA} strokeWidth="3" />
+      <path d="M140 96V116M184 96V116M228 96V116M272 96V116" stroke={TINTA} strokeWidth="6" strokeLinecap="round" />
+    </g>
+  </Lateral>
+);
+
+const LOMOS = [GUINDA, VERDE, NARANJA, TINTA, AZUL, ROSA, ORO];
+const GRUESO = 25;
+
+export const Libros = ({ cantidad }: { cantidad: number }) => (
+  <Lateral>
+    <clipPath id="bajoElAsiento">
+      <path d="M-100 118H420V900H-100Z" />
+    </clipPath>
+    <g clipPath="url(#bajoElAsiento)">
+      <g className={estilos.subir} style={variables({ "--desde": `${-(cantidad - 1) * GRUESO}px` })}>
+        {Array.from({ length: cantidad }, (_, i) => {
+          const numero = cantidad - i;
+          const [ancho, corrido] = [150 + ((numero * 37) % 60), ((numero * 23) % 31) - 15];
+          const color = LOMOS[numero % LOMOS.length];
+          const x = 160 - ancho / 2 + corrido;
+          const y = 118 + i * GRUESO;
+          return (
+            <g key={numero}>
+              <rect x={x} y={y + 1} width={ancho} height={GRUESO - 2} rx="4" fill={color} stroke={TINTA} strokeWidth="2.4" />
+              <path d={`M${x + 14} ${y + 1}v${GRUESO - 2}M${x + 20} ${y + 1}v${GRUESO - 2}`} stroke={color === TINTA ? "#ffffff" : TINTA} strokeWidth="2" />
+              {(i === 0 || numero % 10 === 0 || numero === 1) && (
+                <text x={160 + corrido} y={y + 19} textAnchor="middle" className={estilos.rotulo} fontSize="18" fill={color === TINTA || color === GUINDA ? "#ffffff" : TINTA}>
+                  {numero}
+                </text>
+              )}
+            </g>
+          );
+        })}
+      </g>
+    </g>
+    <g className={estilos.botar}>
+      <g stroke={TINTA} strokeWidth="2.6" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M128 118Q126 66 160 64T192 118Z" fill={NARANJA} />
+        <path d="M124 118Q122 98 150 98H172Q200 98 198 118Z" fill={TINTA} />
+        <path d="M131 40Q128 8 160 8T189 40Q194 62 186 66H134Q126 60 131 40Z" fill="#6b3a1e" />
+        <circle cx="160" cy="42" r="21" fill={PIELES[0]} />
+        <path d="M139 38Q143 20 160 21T181 38Q168 30 139 38Z" fill="#6b3a1e" />
+        <path d="M152 47q3 2.5 6 0M164 47q3 2.5 6 0" fill="none" />
+        <path d="M157 55q4 2.5 7 0" fill="none" />
+        <path d="M160 82Q142 72 122 78V106Q142 100 160 110 178 100 198 106V78Q178 72 160 82Z" fill={GUINDA} />
+        <path d="M160 82V110" />
+      </g>
+      <circle cx="122" cy="94" r="6.5" fill={PIELES[0]} stroke={TINTA} strokeWidth="2.4" />
+      <circle cx="198" cy="94" r="6.5" fill={PIELES[0]} stroke={TINTA} strokeWidth="2.4" />
+    </g>
+  </Lateral>
+);
+
+export const Tele = ({ rotulo }: { rotulo: string }) => (
+  <Lateral>
+    <path d="M160 40 104 2M160 40 222 -4" stroke={TINTA} strokeWidth="5" strokeLinecap="round" />
+    <circle cx="104" cy="2" r="6" fill={GUINDA} />
+    <circle cx="222" cy="-4" r="6" fill={GUINDA} />
+    <rect x="14" y="34" width="292" height="186" rx="22" fill={NARANJA} stroke={TINTA} strokeWidth="5" />
+    <clipPath id="cristal">
+      <rect x="30" y="50" width="260" height="154" rx="12" />
+    </clipPath>
+    <g clipPath="url(#cristal)">
+      <rect x="30" y="50" width="260" height="154" fill={TINTA} />
+      <g className={estilos.encender}>
+        <rect x="30" y="50" width="260" height="154" fill={AZUL} />
+        <path d="M30 150V104H52V84H72V112H92V70H110V120H214V92H232V76H252V108H272V96H290V150Z" fill="#3d86c4" />
+        <path d="M112 176Q112 124 160 122T208 176V204H112Z" fill={GUINDA} />
+        <path d="M148 124 160 142 172 124Z" fill="#ffffff" />
+        <path d="M128 92Q124 56 160 56T192 92Q196 124 184 128H136Q124 122 128 92Z" fill={TINTA} />
+        <circle cx="160" cy="96" r="24" fill={PIELES[0]} />
+        <path d="M136 92Q142 70 160 71T184 92Q168 82 136 92Z" fill={TINTA} />
+        <path d="M151 96v2.5M169 96v2.5" stroke={TINTA} strokeWidth="4" strokeLinecap="round" />
+        <path className={estilos.boca} d="M152 107q8 9 16 0Z" fill={TINTA} />
+        <path d="M206 156 190 134" stroke={GUINDA} strokeWidth="14" strokeLinecap="round" />
+        <path d="M190 138V120" stroke={TINTA} strokeWidth="6" />
+        <circle cx="190" cy="114" r="9" fill={TINTA} />
+        <circle cx="191" cy="134" r="7" fill={PIELES[0]} />
+        <g className={estilos.directo}>
+          <rect x="40" y="60" width="90" height="17" rx="3" fill={GUINDA} />
+          <circle cx="49" cy="68.5" r="3.5" fill="#ffffff" />
+          <text x="91" y="73" textAnchor="middle" fontSize="11.5" fontWeight="800" fill="#ffffff">
+            EN DIRECTO
+          </text>
+        </g>
+        <g className={estilos.cartela}>
+          <rect x="30" y="158" width="222" height="26" fill="#ffffff" />
+          <text x="42" y="177" className={estilos.rotulo} fontSize="17" fill={TINTA}>
+            {rotulo}
+          </text>
+        </g>
+        <rect x="30" y="184" width="260" height="20" fill={TINTA} />
+        <text x="42" y="198" fontSize="12" fontWeight="700" fill={ORO} className={estilos.teletipo}>
+          {"ÚLTIMA HORA: toda la casa está pegada a la pantalla · ".repeat(3)}
+        </text>
+      </g>
+    </g>
+    <g stroke={TINTA} strokeWidth="4">
+      <rect x="60" y="228" width="200" height="66" rx="12" fill="#ffffff" />
+      <circle cx="96" cy="261" r="21" fill={GUINDA} />
+      <circle cx="96" cy="261" r="8" fill={TINTA} />
+      <path d="M134 250H242" />
+      <path d="M200 243V257" stroke={GUINDA} strokeWidth="6" />
+    </g>
+    <circle cx="150" cy="274" r="7" fill={NARANJA} stroke={TINTA} strokeWidth="3" />
+    <circle cx="176" cy="274" r="7" fill={NARANJA} stroke={TINTA} strokeWidth="3" />
+    <text x="222" y="280" textAnchor="middle" className={estilos.rotulo} fontSize="16" fill={TINTA}>
+      FM
+    </text>
+    {[0, 1, 2].map((i) => (
+      <g key={i} fill="none" stroke="#ffffff" strokeWidth="6" strokeLinecap="round" className={estilos.emitir} style={variables({ "--a": `${i * 0.25}s` })}>
+        <path d={`M${46 - i * 14} ${246 - i * 7}q${-8 - i * 2} ${15 + i * 7} 0 ${30 + i * 14}`} />
+        <path d={`M${274 + i * 14} ${246 - i * 7}q${8 + i * 2} ${15 + i * 7} 0 ${30 + i * 14}`} />
+      </g>
+    ))}
+  </Lateral>
+);
+
+// Confetti, except over the stars and the numbers.
+const PAPELILLOS = Array.from({ length: 60 }, (_, i) => ({
+  x: -4 + ((i * 97) % 336),
+  y: ((i * 61) % 330) - 20,
+  color: [ORO, "#ffffff", AZUL, VERDE, NARANJA][i % 5],
+  giro: (i * 47) % 180,
+  a: 2 + (i % 11) * 0.12,
+})).filter(({ x, y }) => x < 76 || x > 240 || y < 70 || y > 285);
+
+export const Camiseta = () => (
+  <Lateral>
+    <g stroke={ORO} strokeWidth="5" strokeLinejoin="round">
+      <path d="M108 26 34 62 2 142 58 164 74 134V320H246V134L262 164 318 142 286 62 212 26Q160 64 108 26Z" fill={GUINDA} />
+      <path d="M108 26Q160 64 212 26L200 20Q160 48 120 20Z" fill={ORO} />
+      <path d="M8 128 64 150M312 128 256 150" fill="none" strokeWidth="9" />
+    </g>
+    <Estrella x={122} y={118} lado={64} fill={ORO} />
+    <text x="122" y="172" textAnchor="middle" className={estilos.rotulo} fontSize="22" fill="#ffffff">
+      2010
+    </text>
+    <g className={estilos.estampar}>
+      <Estrella x={200} y={118} lado={64} fill={ORO} />
+    </g>
+    <text x="200" y="172" textAnchor="middle" className={`${estilos.rotulo} ${estilos.fecha}`} fontSize="22" fill="#ffffff">
+      2026
+    </text>
+    <text x="160" y="272" textAnchor="middle" className={estilos.rotulo} fontSize="92" fill={ORO}>
+      26
+    </text>
+    {PAPELILLOS.map(({ x, y, color, giro, a }, i) => (
+      <rect key={i} x={x} y={y} width="8" height="13" fill={color} className={estilos.papelillo} style={variables({ "--a": `${a}s`, rotate: `${giro}deg` })} />
+    ))}
+  </Lateral>
+);

@@ -1,6 +1,8 @@
 /* --u is 1 % of the width of a reference screen, in both orientations. */
 .marco {
   container-type: size;
+  position: relative;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -22,6 +24,48 @@
 .escena[data-dibujo="punto"] {
   --giro: 3s;
   --remate: 4.2s;
+}
+
+.escena[data-dibujo="contador"] {
+  --remate: 3.4s;
+}
+
+.escena[data-composicion="ancha"] .arte {
+  margin: 0 calc(-7 * var(--u));
+}
+
+.escena[data-composicion="centro"] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  padding-block: 0;
+  text-align: center;
+}
+
+.escena[data-composicion="centro"] .textos {
+  display: contents;
+}
+
+.escena[data-composicion="centro"] .remate {
+  order: 1;
+  margin: 0;
+}
+
+/* The rings are placed against the whole screen. */
+.escena[data-composicion="centro"] .arte {
+  position: static;
+}
+
+.escena[data-composicion="centro"] :is(h1, .remate) {
+  position: relative;
+  z-index: 1;
+}
+
+.textos {
+  position: relative;
+  z-index: 1;
 }
 
 .textos h1 {
@@ -61,6 +105,37 @@
     gap: calc(4 * var(--u));
     align-items: center;
     padding: calc(7 * var(--u)) calc(5 * var(--u)) calc(4 * var(--u));
+  }
+
+  .escena[data-composicion="ancha"] {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: calc(2.5 * var(--u));
+    align-items: stretch;
+    padding: calc(5.5 * var(--u)) calc(5 * var(--u)) 0;
+  }
+
+  .escena[data-composicion="ancha"] .textos {
+    padding-right: calc(8 * var(--u));
+  }
+
+  .escena[data-composicion="ancha"] .remate {
+    margin-top: calc(1.2 * var(--u));
+  }
+
+  .escena[data-composicion="ancha"] .arte {
+    margin: 0 calc(-5 * var(--u));
+  }
+
+  .escena[data-composicion="centro"] {
+    gap: calc(2.5 * var(--u));
+  }
+
+  .escena[data-composicion="centro"] .arte {
+    height: auto;
+  }
+
+  .escena[data-composicion="centro"] h1 {
+    max-width: calc(66 * var(--u));
   }
 
   .textos h1 {

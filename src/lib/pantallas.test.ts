@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { Cancion } from "./canciones";
-import { colocar, coloresBufanda, escalaTitular, type Fondo, FONDOS, ordenar, type Pantalla, quienFalta, validarPantalla } from "./pantallas";
+import { colocar, coloresBufanda, escalaTitular, type Fondo, FONDOS, ordenar, type Pantalla, quienFalta, SIN_DATOS, validarPantalla } from "./pantallas";
 
 const buena = {
   frase: "Lucía ha leído 94 libros",
@@ -29,14 +29,17 @@ test("se queda solo con los campos conocidos", () => {
   expect(resultado).toEqual({ ok: true, datos: { ...buena, dibujo: { tipo: "punto" } } });
 });
 
-test("acepta los seis dibujos y una pantalla de grupo sin protagonista", () => {
+test("acepta todos los dibujos y una pantalla de grupo sin protagonista", () => {
   for (const dibujo of [
-    { tipo: "roscon" },
     { tipo: "monton", icono: "luna", cantidad: 1 },
     { tipo: "bufandas", filas: [fila, fila] },
     { tipo: "discos", discos: [disco, disco, disco] },
-    { tipo: "punto" },
+    ...SIN_DATOS.map((tipo) => ({ tipo })),
     { tipo: "colchon", noches: 100 },
+    { tipo: "libros", cantidad: 100 },
+    { tipo: "contador", hasta: 999999, unidad: "horas" },
+    { tipo: "contador", hasta: 1, unidad: "" },
+    { tipo: "tele", rotulo: "Lucía Íñiguez" },
   ])
     expect(conDibujo(dibujo)).toMatchObject({ ok: true, datos: { dibujo } });
   expect(validarPantalla({ ...buena, personas: [] }).ok).toBe(true);
@@ -61,6 +64,10 @@ test.each([
   ["bufanda con cifra larga", { dibujo: { tipo: "bufandas", filas: [fila, { ...fila, cifra: "1".repeat(13) }] } }],
   ["dos discos", { dibujo: { tipo: "discos", discos: [disco, disco] } }],
   ["disco sin nombre", { dibujo: { tipo: "discos", discos: [disco, disco, { ...disco, nombre: "" }] } }],
+  ["dibujo heredado de Object", { dibujo: { tipo: "toString" } }],
+  ["contador con unidad larga", { dibujo: { tipo: "contador", hasta: 3, unidad: "a".repeat(21) } }],
+  ["tele sin rótulo", { dibujo: { tipo: "tele", rotulo: " " } }],
+  ["tele con rótulo largo", { dibujo: { tipo: "tele", rotulo: "a".repeat(21) } }],
 ])("rechaza %s", (_, cambio) => {
   expect(validarPantalla({ ...buena, ...cambio }).ok).toBe(false);
 });
@@ -73,6 +80,11 @@ test.each([0, 101, 3.5, NaN, "94"])("no acepta %s como cantidad ni como noches",
   const pega = "que ser un número entero del 1 al 100, sin puntos ni comas.";
   expect(conDibujo({ tipo: "monton", icono: "luna", cantidad: n })).toEqual({ ok: false, error: `La cantidad tiene ${pega}` });
   expect(conDibujo({ tipo: "colchon", noches: n })).toEqual({ ok: false, error: `Las noches tienen ${pega}` });
+  expect(conDibujo({ tipo: "libros", cantidad: n })).toEqual({ ok: false, error: `Los libros tienen ${pega}` });
+});
+
+test.each([0, 1000000, 3.5, NaN, "94"])("no acepta %s como cifra del contador", (hasta) => {
+  expect(conDibujo({ tipo: "contador", hasta, unidad: "" })).toEqual({ ok: false, error: "La cifra tiene que ser un número entero del 1 al 999999, sin puntos ni comas." });
 });
 
 const ids = (pantallas: Pantalla[]) => pantallas.map((p) => p.id);

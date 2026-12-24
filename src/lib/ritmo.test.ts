@@ -11,6 +11,14 @@ test("hay cuatro músicas distintas", () => {
   expect(new Set(MUSICAS.map((m) => JSON.stringify(m.acordes))).size).toBe(4);
 });
 
+test("todas son para bailar: más de 118 pulsos, bombo en cada negra y palmas en todos los compases", () => {
+  for (const { pulso, bombos, palmas } of MUSICAS) {
+    expect(pulso).toBeGreaterThan(118);
+    expect(bombos).toEqual(expect.arrayContaining([0, 2, 4, 6]));
+    expect(palmas.every((compas) => compas.length > 0)).toBe(true);
+  }
+});
+
 test("cambia cada cuatro pantallas, y al acabarse vuelve a la primera", () => {
   expect([0, 1, 4, 5, 8, 9, 13, 16, 17, 21].map(musicaDe)).toEqual([0, 0, 0, 1, 1, 2, 3, 3, 0, 1]);
 });

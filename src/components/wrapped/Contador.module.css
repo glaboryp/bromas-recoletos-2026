@@ -1,0 +1,104 @@
+.cifra,
+.unidad {
+  position: relative;
+  font-family: var(--titulo), sans-serif;
+  line-height: 1;
+}
+
+.cifra {
+  color: var(--acento);
+  font-size: min(48 * var(--u), 150 * var(--u) / var(--cifras));
+  white-space: nowrap;
+  animation: golpe 0.45s 3.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.unidad {
+  margin-top: calc(1 * var(--u));
+  font-size: min(12 * var(--u), 150 * var(--u) / var(--letras));
+}
+
+.leida {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  color: transparent;
+  font-size: 1px;
+}
+
+/* Rings around two points just outside the screen. */
+.aros i {
+  position: absolute;
+  top: calc(-35 * var(--u));
+  left: 50%;
+  width: calc(var(--lado) * var(--u));
+  aspect-ratio: 1;
+  border: calc(9 * var(--u)) solid var(--color);
+  border-radius: 50%;
+  translate: -50% -50%;
+  animation: abrir 3.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.aros i:nth-child(even) {
+  top: calc(100% + 35 * var(--u));
+}
+
+.aros i:nth-child(n) {
+  --lado: 150;
+  --color: #00b597;
+}
+
+.aros i:nth-child(n + 3) {
+  --lado: 124;
+  --color: #ff9d2e;
+}
+
+.aros i:nth-child(n + 5) {
+  --lado: 98;
+  --color: #c81d33;
+}
+
+@keyframes golpe {
+  40% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes abrir {
+  from {
+    scale: 0.5;
+  }
+}
+
+@container (min-aspect-ratio: 1 / 1) {
+  .cifra {
+    font-size: min(22 * var(--u), 110 * var(--u) / var(--cifras));
+  }
+
+  .unidad {
+    margin-top: 0;
+    font-size: calc(6 * var(--u));
+  }
+
+  .aros i,
+  .aros i:nth-child(even) {
+    top: 50%;
+    left: calc(-26 * var(--u));
+    border-width: calc(5 * var(--u));
+  }
+
+  .aros i:nth-child(even) {
+    left: calc(100% + 26 * var(--u));
+  }
+
+  .aros i:nth-child(n) {
+    --lado: 82;
+  }
+
+  .aros i:nth-child(n + 3) {
+    --lado: 68;
+  }
+
+  .aros i:nth-child(n + 5) {
+    --lado: 54;
+  }
+}

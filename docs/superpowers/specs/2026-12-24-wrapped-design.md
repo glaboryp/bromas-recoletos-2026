@@ -66,9 +66,9 @@ Pantallas en este orden: portada, las del panel y cierre. La portada y el cierre
 - Unas rayas arriba indican por dónde se va. Con 27 pantallas en un móvil de 320 px siguen viéndose separadas.
 - La dirección recuerda la pantalla (`/wrapped#7`): al recargar se sigue en el mismo sitio. No llena el historial: «atrás» sale del Wrapped.
 
-**Movimiento:** al entrar en una pantalla su dibujo se anima una vez, en menos de 5 segundos, y se queda quieto en su estado final. Se puede avanzar sin esperar. Al volver atrás se repite. La excepción es el roscón, que gira despacio sin parar, para que la portada no esté muerta mientras la gente se sienta. Con `prefers-reduced-motion` no se mueve nada y aparece directamente el estado final.
+**Movimiento:** al entrar en una pantalla su dibujo se anima una vez, en menos de 5 segundos, y se queda quieto en su estado final. Se puede avanzar sin esperar. Al volver atrás se repite. Las excepciones son el roscón, que gira despacio sin parar, para que la portada no esté muerta mientras la gente se sienta, y los gestos pequeños de las escenas (el volante, los flashes, las banderas), que siguen hasta pasar de pantalla. Con `prefers-reduced-motion` no se mueve nada y aparece directamente el estado final.
 
-**Música:** cuatro ritmos suaves y constantes de fondo, sintetizados en código, sin archivos ni derechos de terceros. Lo pidió la usuaria al aprobar el plan, y no debe molestar.
+**Música:** cuatro ritmos bailables de fondo, de 122 a 134 pulsos, con bombo en cada negra y palmas, sintetizados en código, sin archivos ni derechos de terceros. Lo pidió la usuaria al aprobar el plan; los primeros, más lentos, no le convencieron.
 
 - Empieza al pasar de la portada, porque los navegadores no dejan sonar nada antes de un toque o una tecla. Entra poco a poco.
 - Un botón con un altavoz, siempre visible, la quita y la pone; en el teclado, la `M`. El dispositivo recuerda la elección.
@@ -99,12 +99,24 @@ Catálogo de dibujos:
 | Discos | Un top 3 con fundas de las que asoma el roscón | 3 filas: icono y nombre (20) |
 | Punto | Una labor que se teje entera y se deshace hasta la última vuelta | Ninguno |
 | Colchón | Un colchón inflable que pierde aire bajo una noche de lunas | Noches, de 1 a 100 |
+| Contador | Una cifra enorme que sube desde 1, centrada entre aros de colores | Cifra, de 1 a 999999, y unidad (20) |
+| Libros | Alguien lee sentado encima de una torre que crece bajo sus pies | Cantidad, de 1 a 100 |
+| Tele | Sale en directo en la tele, sobre una radio encendida | Rótulo (20) |
+| Copas | Copas con bastón y maleta se van y dejan su sitio a los vasos | Ninguno |
+| Coche | La carretera vista desde el volante, con la L y un cono atropellado | Ninguno |
+| Premio | Un trofeo con gafas de sol entre focos y flashes | Ninguno |
+| Obras | Un taladro atraviesa el techo y caen las hojas del calendario | Ninguno |
+| Metaverso | Un avatar que no acierta a sentarse en una silla | Ninguno |
+| Coro | Las gradas vacías, con las siluetas de quienes no han ido | Ninguno |
+| Guitarra | Una guitarra a todo el ancho a la que le vibran las cuerdas | Ninguno |
+| Papamóvil | El papamóvil llega entre banderas, con Madrid al fondo | Ninguno |
+| Camiseta | Se estampa la segunda estrella y cae confeti | Ninguno |
 
 La longitud de cada bufanda sale de su puesto, no de la cifra, porque la cifra es texto libre («1.312 h»).
 
 **Iconos** para Montón y Discos: pez, carne, pera, luna, libro, guitarra, volante, flexo, nota musical, ovillo, vaso, gafas de sol, silla, micrófono, taladro, mitra y estrella. Se añaden más en código cuando el contenido lo pida.
 
-Para una persona nueva basta casi siempre con Montón. Un dibujo especial nuevo se hace solo si el dato lo pide y queda tiempo.
+Dos pantallas seguidas no repiten dibujo. A la usuaria le aburría el Montón repetido, así que una persona nueva lleva, siempre que se pueda, un dibujo propio, aunque desde el panel solo se le puedan cambiar los textos.
 
 ## El panel
 
@@ -131,7 +143,7 @@ En el mismo almacén, un documento JSON por pantalla: `wrapped/<id>/<timestamp>.
 
 ## Aspecto
 
-Parte de `DESIGN.md` y del boceto que aprobó la usuaria: titular grande en Bagel Fat One y dibujo que cuenta el dato. En horizontal, texto a la izquierda y dibujo a la derecha; en vertical, texto arriba y dibujo debajo. Los tamaños dependen de la pantalla, no de píxeles fijos.
+Parte de `DESIGN.md` y del boceto que aprobó la usuaria: titular grande en Bagel Fat One y dibujo que cuenta el dato. En horizontal, texto a la izquierda y dibujo a la derecha; en vertical, texto arriba y dibujo debajo. Las escenas (copas, coche, premio, metaverso, coro, guitarra y papamóvil) van siempre debajo del texto y a todo el ancho; en el móvil se ve su parte central. El contador va centrado. Los tamaños dependen de la pantalla, no de píxeles fijos.
 
 Cambia dos reglas de `DESIGN.md`, solo dentro del Wrapped: se usan más colores que el verde (salen de la fruta escarchada del roscón) y se mueve algo más que el roscón. Hay que apuntarlo allí.
 

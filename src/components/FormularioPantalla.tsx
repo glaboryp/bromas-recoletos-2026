@@ -15,6 +15,18 @@ const DIBUJOS: Record<Dibujo["tipo"], string> = {
   discos: "Discos: un top 3",
   punto: "Punto que se deshace",
   colchon: "Colchón que se desinfla",
+  contador: "Contador: una cifra que sube",
+  libros: "Torre de libros",
+  tele: "En la tele y en la radio",
+  copas: "Copas que se jubilan",
+  coche: "Al volante",
+  premio: "Trofeo con gafas de sol",
+  obras: "Obras del vecino",
+  metaverso: "Metaverso",
+  coro: "Coro casi vacío",
+  guitarra: "Guitarra",
+  papamovil: "Papamóvil",
+  camiseta: "Camiseta con dos estrellas",
 };
 const COLORES: Record<Fondo, string> = { verde: "Verde", blanco: "Blanco", guinda: "Guinda", naranja: "Naranja", tinta: "Oscuro" };
 const NOMBRES_ICONO: Record<Icono, string> = {
@@ -35,7 +47,10 @@ function borradorDe(pantalla?: Pantalla) {
     fondo: pantalla?.fondo ?? ("verde" as Fondo),
     tipo: d?.tipo ?? ("monton" as Dibujo["tipo"]),
     icono: d?.tipo === "monton" ? d.icono : ICONOS[0],
-    cantidad: d?.tipo === "monton" ? String(d.cantidad) : "",
+    cantidad: d?.tipo === "monton" || d?.tipo === "libros" ? String(d.cantidad) : "",
+    hasta: d?.tipo === "contador" ? String(d.hasta) : "",
+    unidad: d?.tipo === "contador" ? d.unidad : "",
+    rotulo: d?.tipo === "tele" ? d.rotulo : "",
     noches: d?.tipo === "colchon" ? String(d.noches) : "",
     filas: Array.from({ length: 5 }, (_, i) => filas[i] ?? { nombre: "", cifra: "" }),
     discos: d?.tipo === "discos" ? d.discos : ICONOS.slice(0, 3).map((icono) => ({ icono, nombre: "" })),
@@ -46,26 +61,28 @@ type Borrador = ReturnType<typeof borradorDe>;
 const entero = (valor: string) => (/^\d+$/.test(valor.trim()) ? Number(valor) : NaN);
 
 function datosDe(b: Borrador): DatosPantalla {
-  const dibujos: Record<Dibujo["tipo"], Dibujo> = {
-    roscon: { tipo: "roscon" },
+  const dibujos: Partial<Record<Dibujo["tipo"], Dibujo>> = {
     monton: { tipo: "monton", icono: b.icono, cantidad: entero(b.cantidad) },
     bufandas: { tipo: "bufandas", filas: b.filas.filter((f) => f.nombre.trim() || f.cifra.trim()) },
     discos: { tipo: "discos", discos: b.discos },
-    punto: { tipo: "punto" },
     colchon: { tipo: "colchon", noches: entero(b.noches) },
+    libros: { tipo: "libros", cantidad: entero(b.cantidad) },
+    contador: { tipo: "contador", hasta: entero(b.hasta), unidad: b.unidad },
+    tele: { tipo: "tele", rotulo: b.rotulo },
   };
-  return { frase: b.frase, giro: b.giro, remate: b.remate, personas: b.personas, fondo: b.fondo, dibujo: dibujos[b.tipo] };
+  return { frase: b.frase, giro: b.giro, remate: b.remate, personas: b.personas, fondo: b.fondo, dibujo: dibujos[b.tipo] ?? ({ tipo: b.tipo } as Dibujo) };
 }
 
 function paraVista(datos: DatosPantalla): DatosPantalla {
-  const cuantos = (n: number) => Math.min(Math.max(n || 1, 1), 100);
+  const cuantos = (n: number, tope = 100) => Math.min(Math.max(n || 1, 1), tope);
   const { dibujo } = datos;
   return {
     ...datos,
     frase: datos.frase || "Aquí va la frase",
     dibujo:
-      dibujo.tipo === "monton" ? { ...dibujo, cantidad: cuantos(dibujo.cantidad) }
+      dibujo.tipo === "monton" || dibujo.tipo === "libros" ? { ...dibujo, cantidad: cuantos(dibujo.cantidad) }
       : dibujo.tipo === "colchon" ? { ...dibujo, noches: cuantos(dibujo.noches) }
+      : dibujo.tipo === "contador" ? { ...dibujo, hasta: cuantos(dibujo.hasta, 999999) }
       : dibujo,
   };
 }
@@ -103,12 +120,18 @@ export function FormularioPantalla({ canciones, pantalla }: { canciones: { slug:
       </p>
     </div>
   );
-  const numero = (campo: "cantidad" | "noches", etiqueta: string) => (
+  const campoSuelto = (campo: "unidad" | "rotulo", etiqueta: string) => (
+    <div className={estilos.campo}>
+      <label htmlFor={campo}>{etiqueta}</label>
+      <input id={campo} maxLength={20} value={borrador[campo]} onChange={(e) => cambiar({ [campo]: e.target.value })} />
+    </div>
+  );
+  const numero = (campo: "cantidad" | "noches" | "hasta", etiqueta: string, ayuda = "Del 1 al 100. Es lo que se dibuja: en la frase puedes poner la cifra que quieras.") => (
     <div className={estilos.campo}>
       <label htmlFor={campo}>{etiqueta}</label>
       <input id={campo} inputMode="numeric" value={borrador[campo]} onChange={(e) => cambiar({ [campo]: e.target.value })} aria-describedby={`${campo}-ayuda`} />
       <p id={`${campo}-ayuda`} className={estilos.ayuda}>
-        Del 1 al 100. Es lo que se dibuja: en la frase puedes poner la cifra que quieras.
+        {ayuda}
       </p>
     </div>
   );
@@ -177,6 +200,14 @@ export function FormularioPantalla({ canciones, pantalla }: { canciones: { slug:
 
         {borrador.tipo === "monton" && iconos("icono", "Icono", borrador.icono, (icono) => cambiar({ icono }))}
         {borrador.tipo === "monton" && numero("cantidad", "Cuántas veces se repite")}
+        {borrador.tipo === "libros" && numero("cantidad", "Cuántos libros")}
+        {borrador.tipo === "contador" && (
+          <div className={estilos.fila}>
+            {numero("hasta", "Hasta qué cifra sube", "Del 1 al 999999, sin puntos.")}
+            {campoSuelto("unidad", "Qué se cuenta (opcional)")}
+          </div>
+        )}
+        {borrador.tipo === "tele" && campoSuelto("rotulo", "Rótulo en la pantalla")}
         {borrador.tipo === "colchon" && numero("noches", "Cuántas lunas salen")}
         {borrador.tipo === "bufandas" && (
           <fieldset className={estilos.grupo}>

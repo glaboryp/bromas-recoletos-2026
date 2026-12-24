@@ -1,7 +1,9 @@
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { coloresBufanda, type Dibujo as DatosDibujo, type Fondo } from "@/lib/pantallas";
+import { Contador } from "./Contador";
 import estilos from "./Dibujos.module.css";
+import { Camiseta, Coche, Copas, Coro, Guitarra, Libros, Metaverso, Obras, Papamovil, Premio, Tele } from "./Escenarios";
 import { IconoWrapped } from "./Iconos";
 
 type De<T extends DatosDibujo["tipo"]> = Extract<DatosDibujo, { tipo: T }>;
@@ -120,7 +122,7 @@ const Colchon = ({ noches }: De<"colchon">) => (
   </div>
 );
 
-export function Dibujo({ dibujo, fondo }: { dibujo: DatosDibujo; fondo: Fondo }) {
+export function Dibujo({ dibujo, fondo, quieta }: { dibujo: DatosDibujo; fondo: Fondo; quieta: boolean }) {
   switch (dibujo.tipo) {
     case "roscon":
       return <Roscon className={estilos.roscon} />;
@@ -134,5 +136,29 @@ export function Dibujo({ dibujo, fondo }: { dibujo: DatosDibujo; fondo: Fondo })
       return <Punto />;
     case "colchon":
       return <Colchon {...dibujo} />;
+    case "contador":
+      return <Contador {...dibujo} quieta={quieta} />;
+    case "libros":
+      return <Libros {...dibujo} />;
+    case "tele":
+      return <Tele {...dibujo} />;
+    case "copas":
+      return <Copas />;
+    case "coche":
+      return <Coche />;
+    case "premio":
+      return <Premio />;
+    case "obras":
+      return <Obras />;
+    case "metaverso":
+      return <Metaverso />;
+    case "coro":
+      return <Coro />;
+    case "guitarra":
+      return <Guitarra />;
+    case "papamovil":
+      return <Papamovil />;
+    case "camiseta":
+      return <Camiseta />;
   }
 }

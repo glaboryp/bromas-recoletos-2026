@@ -15,7 +15,9 @@
 **Idea:** el dibujo es el dato. La labor se deshace hasta los puntos que quedan, hay una luna por noche, la bufanda más larga se sale de la pantalla.
 
 - **Fondos:** cinco, sacados de la fruta escarchada: verde, blanco, guinda, naranja #ff9d2e y tinta. Cada uno trae su color de texto y de dibujo (`FONDOS` en `src/lib/pantallas.ts`). Aquí la guinda sí puede ser fondo.
-- **Texto:** un titular grande en Bagel Fat One que ya lleva el nombre y la cifra. Nada de número gigante con etiqueta.
+- **Texto:** un titular grande en Bagel Fat One que ya lleva el nombre y la cifra. El número gigante se reserva para el contador, que es una pantalla entera, no una etiqueta.
 - **Medidas:** todo en `--u`, el 1 % del ancho de la pantalla, para que tele, móvil y vista previa sean la misma pieza.
-- **Movimiento:** cada dibujo se anima una vez, en menos de 5 segundos, y se queda quieto. Solo el roscón sigue girando.
+- **Variedad:** cada pantalla es una escena propia y no hay dos seguidas iguales. Tres composiciones: texto al lado, escena a todo el ancho y cifra centrada.
+- **Ilustración:** formas planas con contorno tinta y los colores de la fruta escarchada. Las cosas tienen cara; las personas, tres rasgos.
+- **Movimiento:** cada dibujo cuenta su historia en unos 5 segundos. Después solo siguen los gestos pequeños y el roscón.
 - **Iconos:** silueta en un color con un detalle recortado.
