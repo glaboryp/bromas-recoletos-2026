@@ -19,7 +19,7 @@ Se ve dos veces. El 6 de enero, todas juntas en la tele, con un PC conectado por
 
 ## Fuera de alcance
 
-- Vídeo, sonido y compartir en redes.
+- Vídeo y compartir en redes. Subir canciones propias como fondo del Wrapped.
 - Avance automático. Cada pantalla dura lo que duren las risas.
 - Un Wrapped distinto para cada persona.
 - Datos calculados de verdad. Se escriben a mano.
@@ -67,6 +67,13 @@ Pantallas en este orden: portada, las del panel y cierre. La portada y el cierre
 - La dirección recuerda la pantalla (`/wrapped#7`): al recargar se sigue en el mismo sitio. No llena el historial: «atrás» sale del Wrapped.
 
 **Movimiento:** al entrar en una pantalla su dibujo se anima una vez, en menos de 5 segundos, y se queda quieto en su estado final. Se puede avanzar sin esperar. Al volver atrás se repite. La excepción es el roscón, que gira despacio sin parar, para que la portada no esté muerta mientras la gente se sienta. Con `prefers-reduced-motion` no se mueve nada y aparece directamente el estado final.
+
+**Música:** un ritmo suave y constante de fondo, sintetizado en código, sin archivos ni derechos de terceros. Lo pidió la usuaria al aprobar el plan, y no debe molestar.
+
+- Empieza al pasar de la portada, porque los navegadores no dejan sonar nada antes de un toque o una tecla. Entra poco a poco.
+- Un botón con un altavoz, siempre visible, la quita y la pone; en el teclado, la `M`. El dispositivo recuerda la elección.
+- Se repite sin corte audible. Se para al salir de la página o al dejar la pestaña en segundo plano.
+- Si el navegador no puede sonar, el Wrapped funciona igual en silencio.
 
 **Sin pantallas:** muestra «Todavía no hay nada que contar.» y la portada de la web no enlaza al Wrapped. En cuanto hay una, la portada enseña el enlace «Ver el Wrapped», sin ocultarlo hasta el día 6, igual que con las canciones.
 
@@ -145,9 +152,9 @@ Tono: cariñoso, exagerado y concreto. La broma va sobre lo que hace cada una, n
 
 ## Verificación
 
-- **Automáticas:** validación de cada dibujo, guardar una pantalla sin tocar las demás, ordenar, borrar, quién falta, y rechazo de escrituras sin sesión.
+- **Automáticas:** validación de cada dibujo, guardar una pantalla sin tocar las demás, ordenar, borrar, quién falta, la música (dura lo previsto, no satura y no salta al repetirse), y rechazo de escrituras sin sesión.
 - **En navegador:** cada dibujo, con los textos más largos, en los cuatro tamaños; teclado, toque y recarga a mitad; movimiento reducido.
-- **Antes del día 6, la usuaria:** el Wrapped entero en la tele por HDMI y en un iPhone.
+- **Antes del día 6, la usuaria:** el Wrapped entero en la tele por HDMI y en un iPhone, con música.
 
 ## Orden de construcción
 
