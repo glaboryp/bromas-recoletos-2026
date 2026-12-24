@@ -1,0 +1,111 @@
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+
+.titulo {
+  margin: 40px 0 24px;
+  font-size: 2.75rem;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+
+.hoja {
+  margin-top: 28px;
+  padding: 24px 20px;
+  background: var(--azucar);
+}
+
+.lista {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.cancion {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 16px 20px;
+  padding: 20px;
+  background: var(--azucar);
+}
+
+.cancion img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+}
+
+.cancion h2 {
+  font-size: 1.5rem;
+}
+
+.cancion .acciones {
+  grid-column: 1 / -1;
+}
+
+.formulario {
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+}
+
+.campo {
+  display: grid;
+  gap: 6px;
+}
+
+.campo label {
+  font-weight: 700;
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid var(--tinta);
+  border-radius: 0;
+  background: var(--azucar);
+}
+
+.campo textarea {
+  min-height: 320px;
+  resize: vertical;
+}
+
+.campo img {
+  width: 160px;
+  height: 160px;
+  object-fit: cover;
+}
+
+.ayuda {
+  font-size: 1rem;
+}
+
+.progreso {
+  width: 100%;
+  height: 12px;
+  accent-color: var(--tinta);
+}
+
+@media (min-width: 900px) {
+  .hoja {
+    padding: 40px;
+  }
+
+  .cancion .acciones {
+    grid-column: 2;
+  }
+}
