@@ -15,7 +15,7 @@ vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 import { borrar, guardar } from "./acciones";
 
 const blob = "https://abc.public.blob.vercel-storage.com/archivos/";
-const datos = { titulo: "Hola", para: "Ana", letra: "La", caratulaUrl: `${blob}a.jpg`, audioUrl: null };
+const datos = { titulo: "Hola", para: "Ana", letra: "La", caratulaUrl: `${blob}a.jpg` };
 const caducada = { ok: false, error: "La sesión ha caducado. Entra de nuevo en otra pestaña y vuelve a guardar." };
 
 beforeEach(() => {
@@ -38,14 +38,15 @@ test("los datos no válidos no llegan al almacén", async () => {
   expect(m.crearCancion).not.toHaveBeenCalled();
 });
 
-test("crea, edita y borra, y renueva toda la web", async () => {
+test("crea, edita y borra, y renueva solo la portada y esa canción", async () => {
   m.crearCancion.mockResolvedValue({ slug: "hola" });
   m.editarCancion.mockResolvedValue({ slug: "hola" });
   expect(await guardar(null, datos)).toEqual({ ok: true, slug: "hola" });
   expect(await guardar("hola", datos)).toEqual({ ok: true, slug: "hola" });
   expect(await borrar("hola")).toEqual({ ok: true, slug: "hola" });
   expect(m.editarCancion).toHaveBeenCalledWith("hola", datos);
-  expect(m.revalidatePath.mock.calls).toEqual([["/", "layout"], ["/", "layout"], ["/", "layout"]]);
+  const renovadas = [["/"], ["/canciones/hola"]];
+  expect(m.revalidatePath.mock.calls).toEqual([...renovadas, ...renovadas, ...renovadas]);
 });
 
 test("un fallo del almacén se cuenta con palabras y no se pierde", async () => {

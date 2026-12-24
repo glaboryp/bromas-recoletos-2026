@@ -13,13 +13,18 @@ const CADUCADA: Resultado = {
   error: "La sesión ha caducado. Entra de nuevo en otra pestaña y vuelve a guardar.",
 };
 
+function renovar(slug: string) {
+  revalidatePath("/");
+  revalidatePath(`/canciones/${slug}`);
+}
+
 export async function guardar(slug: string | null, entrada: DatosCancion): Promise<Resultado> {
   if (!(await haySesion())) return CADUCADA;
-  const validado = validarDatos(entrada);
+  const validado = validarDatos(entrada, slug === null);
   if (!validado.ok) return validado;
   try {
     const cancion = slug === null ? await crearCancion(validado.datos) : await editarCancion(slug, validado.datos);
-    revalidatePath("/", "layout");
+    renovar(cancion.slug);
     return { ok: true, slug: cancion.slug };
   } catch (error) {
     console.error(error);
@@ -31,7 +36,7 @@ export async function borrar(slug: string): Promise<Resultado> {
   if (!(await haySesion())) return CADUCADA;
   try {
     await borrarCancion(slug);
-    revalidatePath("/", "layout");
+    renovar(slug);
     return { ok: true, slug };
   } catch (error) {
     console.error(error);

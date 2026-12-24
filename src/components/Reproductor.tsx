@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Cancion } from "@/lib/canciones";
 import estilos from "./Reproductor.module.css";
 
@@ -14,6 +14,13 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
   const [segundo, setSegundo] = useState(0);
   const [total, setTotal] = useState(0);
   const [fallo, setFallo] = useState(false);
+
+  // The audio can load before hydration, and then its events are already gone.
+  useEffect(() => {
+    const cargado = audio.current;
+    if (cargado?.readyState) cargado.dispatchEvent(new Event("durationchange"));
+    if (cargado?.error) cargado.dispatchEvent(new Event("error"));
+  }, []);
 
   const alternar = () => {
     if (sonando) audio.current?.pause();

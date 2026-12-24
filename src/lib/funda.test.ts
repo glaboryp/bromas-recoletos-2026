@@ -57,6 +57,8 @@ test("comprobar una letra larga pero real no congela el formulario", async () =>
 
 test("detecta los caracteres que la fuente no tiene", async () => {
   expect(await caracteresSinFuente("Año ¿qué? «sí»… 💃 ❤️ 💃", recursos.texto)).toEqual(["💃", "❤"]);
+  expect(await caracteresSinFuente("1️⃣", recursos.texto)).toEqual(["\u20E3"]);
+  expect(await caracteresSinFuente("canción".normalize("NFD"), recursos.texto)).toEqual([]);
 });
 
 test("un emoji en el título o la letra no rompe el PDF", async () => {

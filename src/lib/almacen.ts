@@ -21,7 +21,7 @@ async function leer(url: string): Promise<Cancion> {
   return respuesta.json();
 }
 
-async function comprobarArchivos(urls: (string | null)[]) {
+async function comprobarArchivos(urls: (string | null | undefined)[]) {
   for (const url of urls) {
     if (!url) continue;
     const archivo = await head(url);
@@ -50,9 +50,19 @@ export async function obtenerCancion(slug: string): Promise<Cancion | null> {
 }
 
 export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
+  if (!datos.caratulaUrl) throw new Error("Falta la carátula");
+  const canciones = await listarCanciones();
+  const repetida = canciones.find((c) => c.caratulaUrl === datos.caratulaUrl);
+  if (repetida) return editarCancion(repetida.slug, datos);
+
   await comprobarArchivos([datos.caratulaUrl, datos.audioUrl]);
-  const ocupados = Object.keys(ultimasVersiones([...(await versiones(CANCIONES)).keys()]).vigentes);
-  const cancion = { ...datos, slug: crearSlug(datos.titulo, ocupados), creadaEn: new Date().toISOString() };
+  const cancion: Cancion = {
+    ...datos,
+    caratulaUrl: datos.caratulaUrl,
+    audioUrl: datos.audioUrl ?? null,
+    slug: crearSlug(datos.titulo, canciones.map((c) => c.slug)),
+    creadaEn: new Date().toISOString(),
+  };
   await escribir(cancion);
   return cancion;
 }
@@ -60,12 +70,17 @@ export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
 export async function editarCancion(slug: string, datos: DatosCancion): Promise<Cancion> {
   const antes = await obtenerCancion(slug);
   if (!antes) throw new Error(`No existe la canción ${slug}`);
-  const nuevos = [datos.caratulaUrl, datos.audioUrl];
+  const cancion: Cancion = {
+    ...antes,
+    ...datos,
+    caratulaUrl: datos.caratulaUrl ?? antes.caratulaUrl,
+    audioUrl: datos.audioUrl ?? antes.audioUrl,
+  };
+  const nuevos = [cancion.caratulaUrl, cancion.audioUrl];
   const viejos = [antes.caratulaUrl, antes.audioUrl];
   await comprobarArchivos(nuevos.filter((url) => !viejos.includes(url)));
 
   const anteriores = [...(await versiones(`${CANCIONES}${slug}/`)).values()];
-  const cancion = { ...datos, slug, creadaEn: antes.creadaEn };
   await escribir(cancion);
   try {
     await del([...anteriores, ...viejos.filter((url) => url !== null && !nuevos.includes(url))] as string[]);

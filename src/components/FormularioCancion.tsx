@@ -17,7 +17,8 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
   const [caratula, setCaratula] = useState<{ jpeg: Blob; vista: string } | null>(null);
   const [avisoCaratula, setAvisoCaratula] = useState("");
   const [progreso, setProgreso] = useState<{ texto: string; valor: number } | null>(null);
-  const [avisoLetra, setAvisoLetra] = useState("");
+  const [preparando, setPreparando] = useState(false);
+  const [avisoPapel, setAvisoPapel] = useState("");
   const subidos = useRef(new Map<Blob, string>());
 
   async function elegirCaratula(archivo: File | undefined) {
@@ -25,6 +26,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
     setAvisoCaratula("");
     setCaratula(null);
     if (!archivo) return;
+    setPreparando(true);
     try {
       const { jpeg, lado } = await prepararCaratula(archivo);
       setCaratula({ jpeg, vista: URL.createObjectURL(jpeg) });
@@ -32,16 +34,23 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
     } catch (error) {
       setErrores((e) => ({ ...e, caratula: (error as Error).message }));
     }
+    setPreparando(false);
   }
 
-  async function revisarLetra(letra: string) {
+  async function revisarPapel(campos: FormData) {
     const { caracteresSinFuente, letraCabe } = await import("@/lib/funda");
-    const fuente = new Uint8Array(await (await fetch("/fuentes/texto.ttf")).arrayBuffer());
-    const faltan = await caracteresSinFuente(letra, fuente);
+    const [fuenteTitulo, fuente] = await Promise.all(
+      ["titulo", "texto"].map(async (f) => new Uint8Array(await (await fetch(`/fuentes/${f}.ttf`)).arrayBuffer())),
+    );
+    const letra = String(campos.get("letra"));
+    const faltan = new Set([
+      ...(await caracteresSinFuente(String(campos.get("titulo")), fuenteTitulo)),
+      ...(await caracteresSinFuente(`${campos.get("para")}${letra}`, fuente)),
+    ]);
     const avisos = [];
-    if (faltan.length) avisos.push(`En la funda impresa no saldrán estos caracteres: ${faltan.join(" ")}`);
+    if (faltan.size) avisos.push(`En la funda impresa no saldrán estos caracteres: ${[...faltan].join(" ")}`);
     if (!(await letraCabe(normalizarLetra(letra), fuente))) avisos.push("La letra es demasiado larga para la funda impresa. En la web se verá entera.");
-    setAvisoLetra(avisos.join(" "));
+    setAvisoPapel(avisos.join(" "));
   }
 
   async function subir(archivo: Blob, extension: "jpg" | "mp3" | "m4a", texto: string) {
@@ -68,16 +77,16 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
     const audio = campos.get("audio") as File;
     const hayAudio = audio.size > 0 || audio.name !== "";
     const errorAudio = hayAudio ? comprobarAudio(audio) : null;
-    if (errorAudio) return setErrores({ audio: errorAudio });
+    if (errorAudio) return setErrores((e) => ({ ...e, audio: errorAudio }));
+    if (errores.caratula) return setErrores((e) => ({ ...e, audio: undefined, general: "Cambia la carátula antes de guardar: la que has elegido no se puede usar." }));
     if (!caratula && !cancion) return setErrores((e) => ({ caratula: e.caratula ?? "Elige una carátula." }));
-    if (errores.caratula) return;
 
     setErrores({});
     setProgreso({ texto: "Guardando…", valor: 0 });
     try {
-      const caratulaUrl = caratula ? await subir(caratula.jpeg, "jpg", "Subiendo la carátula…") : cancion!.caratulaUrl;
+      const caratulaUrl = caratula ? await subir(caratula.jpeg, "jpg", "Subiendo la carátula…") : undefined;
       const extension = audio.name.toLowerCase().endsWith(".m4a") ? "m4a" : "mp3";
-      const audioUrl = hayAudio ? await subir(audio, extension, "Subiendo el audio…") : (cancion?.audioUrl ?? null);
+      const audioUrl = hayAudio ? await subir(audio, extension, "Subiendo el audio…") : undefined;
       setProgreso({ texto: "Guardando…", valor: 100 });
       const resultado = await guardar(cancion?.slug ?? null, {
         titulo: String(campos.get("titulo")),
@@ -96,7 +105,10 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
 
   const vista = caratula?.vista ?? cancion?.caratulaUrl;
   return (
-    <form onSubmit={alEnviar} className={`${estilos.hoja} ${estilos.formulario}`}>
+    <form
+      onSubmit={alEnviar}
+      onBlur={(e) => e.target.matches("#titulo, #para, #letra") && revisarPapel(new FormData(e.currentTarget)).catch(() => {})}
+      className={`${estilos.hoja} ${estilos.formulario}`}>
       <div className={estilos.campo}>
         <label htmlFor="titulo">Título</label>
         <input id="titulo" name="titulo" required maxLength={80} defaultValue={cancion?.titulo} />
@@ -117,10 +129,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
       </div>
       <div className={estilos.campo}>
         <label htmlFor="letra">Letra</label>
-        <textarea id="letra" name="letra" required maxLength={10000} defaultValue={cancion?.letra} onBlur={(e) => revisarLetra(e.target.value).catch(() => {})} aria-describedby="letra-aviso" />
-        <p id="letra-aviso" role="status">
-          {avisoLetra}
-        </p>
+        <textarea id="letra" name="letra" required maxLength={10000} defaultValue={cancion?.letra} />
       </div>
       <div className={estilos.campo}>
         <label htmlFor="audio">Audio (opcional)</label>
@@ -130,6 +139,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
         </p>
         {errores.audio && <p className="error" role="alert">{errores.audio}</p>}
       </div>
+      <p role="status">{avisoPapel}</p>
       {errores.general && <p className="error" role="alert">{errores.general}</p>}
       {progreso && (
         <div role="status">
@@ -138,7 +148,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
         </div>
       )}
       <div className={estilos.acciones}>
-        <button className="boton" disabled={progreso !== null}>
+        <button className="boton" disabled={progreso !== null || preparando}>
           Guardar canción
         </button>
         <Link href="/panel">Volver sin guardar</Link>

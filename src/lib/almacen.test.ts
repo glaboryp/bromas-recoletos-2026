@@ -103,6 +103,28 @@ test("si falla la escritura no se borra nada", async () => {
   expect(await obtenerCancion(antes.slug)).toEqual(antes);
 });
 
+test("reintentar un guardado que sí llegó no duplica la canción", async () => {
+  const datosUna = datos("1");
+  const primera = await crearCancion(datosUna);
+  vi.advanceTimersByTime(10);
+  expect((await crearCancion({ ...datosUna, titulo: "Retocada" })).slug).toBe(primera.slug);
+  expect((await listarCanciones()).map((c) => c.titulo)).toEqual(["Retocada"]);
+});
+
+test("guardar desde un formulario antiguo no borra el audio ni la carátula que puso otra", async () => {
+  const { slug } = await crearCancion({ ...datos(), audioUrl: undefined });
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { titulo: "A", para: "B", letra: "C", caratulaUrl: archivo("otra.jpg"), audioUrl: archivo("otra.mp3") });
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { titulo: "Corregida", para: "B", letra: "C" });
+  expect(await obtenerCancion(slug)).toMatchObject({
+    titulo: "Corregida",
+    caratulaUrl: `${HOST}dev/archivos/otra.jpg`,
+    audioUrl: `${HOST}dev/archivos/otra.mp3`,
+  });
+  expect(nube.has("dev/archivos/otra.mp3")).toBe(true);
+});
+
 test("si falla la limpieza, el cambio queda guardado", async () => {
   vi.spyOn(console, "error").mockImplementation(() => {});
   const { slug } = await crearCancion(datos());

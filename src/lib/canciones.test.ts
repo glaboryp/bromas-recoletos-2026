@@ -26,8 +26,20 @@ test("la letra pegada de otros programas se limpia sin perder las estrofas", () 
 });
 
 test("acepta una canción completa y una sin audio", () => {
-  expect(validarDatos(buenos)).toEqual({ ok: true, datos: buenos });
-  expect(validarDatos({ ...buenos, audioUrl: null }).ok).toBe(true);
+  expect(validarDatos(buenos, true)).toEqual({ ok: true, datos: buenos });
+  expect(validarDatos({ ...buenos, audioUrl: undefined }, true).ok).toBe(true);
+});
+
+test("la carátula es obligatoria al crear y opcional al editar", () => {
+  const sinArchivos = { titulo: "a", para: "b", letra: "c" };
+  expect(validarDatos(sinArchivos, true)).toEqual({ ok: false, error: "Falta la carátula." });
+  expect(validarDatos(sinArchivos, false).ok).toBe(true);
+});
+
+test("junta las tildes sueltas que copian algunos programas", () => {
+  const suelta = (t: string) => t.normalize("NFD");
+  const resultado = validarDatos({ ...buenos, titulo: suelta("Canción"), para: suelta("Íñigo"), letra: suelta("niña") }, true);
+  expect(resultado).toMatchObject({ datos: { titulo: "Canción", para: "Íñigo", letra: "niña" } });
 });
 
 test.each([
@@ -40,11 +52,11 @@ test.each([
   ["host parecido", { caratulaUrl: "https://public.blob.vercel-storage.com.malo.com/x.jpg" }],
   ["audio que no es URL", { audioUrl: "javascript:alert(1)" }],
 ])("rechaza %s", (_, cambio) => {
-  expect(validarDatos({ ...buenos, ...cambio }).ok).toBe(false);
+  expect(validarDatos({ ...buenos, ...cambio }, true).ok).toBe(false);
 });
 
 test("rechaza lo que no es un objeto", () => {
-  expect(validarDatos(null).ok).toBe(false);
+  expect(validarDatos(null, true).ok).toBe(false);
 });
 
 test("se queda con la versión más reciente de cada canción", () => {

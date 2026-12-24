@@ -8,7 +8,7 @@ export type Cancion = {
   creadaEn: string;
 };
 
-export type DatosCancion = Omit<Cancion, "slug" | "creadaEn">;
+export type DatosCancion = Pick<Cancion, "titulo" | "para" | "letra"> & { caratulaUrl?: string; audioUrl?: string };
 
 export function crearSlug(titulo: string, ocupados: string[]): string {
   const base =
@@ -39,9 +39,9 @@ function esArchivo(valor: unknown, extension: RegExp): valor is string {
   return url.protocol === "https:" && url.host.endsWith(".public.blob.vercel-storage.com") && extension.test(url.pathname);
 }
 
-export function validarDatos(entrada: unknown): { ok: true; datos: DatosCancion } | { ok: false; error: string } {
+export function validarDatos(entrada: unknown, esNueva: boolean): { ok: true; datos: DatosCancion } | { ok: false; error: string } {
   const e = (entrada ?? {}) as Record<string, unknown>;
-  const texto = (v: unknown) => (typeof v === "string" ? v : "");
+  const texto = (v: unknown) => (typeof v === "string" ? v.normalize("NFC") : "");
   const titulo = texto(e.titulo).trim();
   const para = texto(e.para).trim();
   const letra = normalizarLetra(texto(e.letra));
@@ -53,8 +53,9 @@ export function validarDatos(entrada: unknown): { ok: true; datos: DatosCancion 
   if (para.length > 60) return { ok: false, error: "«Para quién» no puede pasar de 60 caracteres." };
   if (!letra) return { ok: false, error: "Falta la letra." };
   if (letra.length > 10_000) return { ok: false, error: "La letra es demasiado larga." };
-  if (!esArchivo(caratulaUrl, /\.jpg$/)) return { ok: false, error: "Falta la carátula." };
-  if (audioUrl !== null && !esArchivo(audioUrl, /\.(mp3|m4a)$/)) return { ok: false, error: "El audio no es válido." };
+  if (caratulaUrl === undefined && esNueva) return { ok: false, error: "Falta la carátula." };
+  if (caratulaUrl !== undefined && !esArchivo(caratulaUrl, /\.jpg$/)) return { ok: false, error: "La carátula no es válida." };
+  if (audioUrl !== undefined && !esArchivo(audioUrl, /\.(mp3|m4a)$/)) return { ok: false, error: "El audio no es válido." };
 
   return { ok: true, datos: { titulo, para, letra, caratulaUrl, audioUrl } };
 }

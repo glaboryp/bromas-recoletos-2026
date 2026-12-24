@@ -25,7 +25,7 @@ const CORTE = rgb(0.6, 0.6, 0.6);
 
 export async function caracteresSinFuente(texto: string, fuente: Uint8Array): Promise<string[]> {
   const tabla = fontkit.create(fuente);
-  const faltan = [...texto].filter((c) => !/[\s\p{M}\p{Cf}]/u.test(c) && !tabla.hasGlyphForCodePoint(c.codePointAt(0)!));
+  const faltan = [...texto.normalize("NFC")].filter((c) => !/[\s\p{Cf}\uFE0F]/u.test(c) && !tabla.hasGlyphForCodePoint(c.codePointAt(0)!));
   return [...new Set(faltan)];
 }
 
@@ -77,7 +77,7 @@ export async function crearFundas(fundas: DatosFunda[], recursos: Recursos): Pro
   const logo = await pdf.embedPng(recursos.logo);
   const imprimible = async (texto: string, fuente: Uint8Array) => {
     const faltan = await caracteresSinFuente(texto, fuente);
-    return [...texto].filter((c) => !faltan.includes(c) && !/\p{Cf}|\uFE0F/u.test(c)).join("").trim();
+    return [...texto.normalize("NFC")].filter((c) => !faltan.includes(c) && !/\p{Cf}|\uFE0F/u.test(c)).join("").trim();
   };
 
   for (const { cancion, caratula } of fundas) {
