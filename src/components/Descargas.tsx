@@ -67,6 +67,11 @@ export function DescargarUna({ cancion }: { cancion: Cancion }) {
     const { qrPng } = await import("@/lib/qr");
     bajar(await qrPng(cancion.slug), `qr-${cancion.slug}.png`, "image/png");
   };
+  const audio = async (url: string) => {
+    const m4a = url.endsWith(".m4a");
+    bajar(await bytes(url), `${cancion.slug}.${m4a ? "m4a" : "mp3"}`, m4a ? "audio/mp4" : "audio/mpeg");
+  };
+  const { audioUrl } = cancion;
   return (
     <>
       {esImprimible(cancion) && (
@@ -77,6 +82,11 @@ export function DescargarUna({ cancion }: { cancion: Cancion }) {
       <button type="button" className="enlace" disabled={ocupado} onClick={() => descargar(qr)}>
         QR
       </button>
+      {audioUrl && (
+        <button type="button" className="enlace" disabled={ocupado} onClick={() => descargar(() => audio(audioUrl))}>
+          Audio
+        </button>
+      )}
       {error && <p className="error" role="alert">{error}</p>}
     </>
   );
