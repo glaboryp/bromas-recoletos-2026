@@ -22,7 +22,8 @@ export type Dibujo =
   | { tipo: "colchon"; noches: number }
   | { tipo: "libros"; cantidad: number }
   | { tipo: "contador"; hasta: number; unidad: string }
-  | { tipo: "tele"; rotulo: string };
+  | { tipo: "tele"; rotulo: string }
+  | { tipo: "acreditacion"; nombre: string; cantidad: number };
 export type DatosPantalla = { frase: string; giro: string; remate: string; personas: string[]; fondo: Fondo; dibujo: Dibujo };
 export type Pantalla = DatosPantalla & { id: string; creada: number };
 
@@ -89,6 +90,13 @@ function validarDibujo(entrada: unknown): Dibujo | string {
       if (!rotulo) return "A la tele le falta el rótulo.";
       if (rotulo.length > 20) return "En el rótulo caben 20 caracteres.";
       return { tipo: "tele", rotulo };
+    }
+    case "acreditacion": {
+      const nombre = texto(d.nombre);
+      if (!nombre) return "A la acreditación le falta el nombre.";
+      if (nombre.length > 20) return "En la acreditación caben 20 caracteres.";
+      if (!delUnoAlCien(d.cantidad)) return `Las bajas tienen ${pegaNumero(100)}`;
+      return { tipo: "acreditacion", nombre, cantidad: d.cantidad };
     }
     case "bufandas": {
       const filas = lista(d.filas).map((f) => ({ nombre: texto(f.nombre), cifra: texto(f.cifra) }));

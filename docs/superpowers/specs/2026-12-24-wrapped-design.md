@@ -102,6 +102,7 @@ Catálogo de dibujos:
 | Contador | Una cifra enorme que sube desde 1, centrada entre aros de colores | Cifra, de 1 a 999999, y unidad (20) |
 | Libros | Alguien lee sentado encima de una torre que crece bajo sus pies | Cantidad, de 1 a 100 |
 | Tele | Sale en directo en la tele, sobre una radio encendida | Rótulo (20) |
+| Acreditación | Una acreditación que cambia de puesto como un panel de aeropuerto, con un chupete por cambio | Nombre (20) y bajas, de 1 a 100 |
 | Copas | Copas con bastón y maleta se van y dejan su sitio a los vasos | Ninguno |
 | Coche | La carretera vista desde el volante, con la L y un cono atropellado | Ninguno |
 | Premio | Un trofeo con gafas de sol entre focos y flashes | Ninguno |

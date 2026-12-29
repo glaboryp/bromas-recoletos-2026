@@ -26,6 +26,10 @@
   --remate: 4.2s;
 }
 
+.escena[data-dibujo="acreditacion"] {
+  --remate: 5.7s;
+}
+
 .escena[data-dibujo="contador"] {
   --remate: 3.4s;
 }

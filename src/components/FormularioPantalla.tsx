@@ -18,6 +18,7 @@ const DIBUJOS: Record<Dibujo["tipo"], string> = {
   contador: "Contador: una cifra que sube",
   libros: "Torre de libros",
   tele: "En la tele y en la radio",
+  acreditacion: "Acreditación que cambia de puesto",
   copas: "Copas que se jubilan",
   coche: "Al volante",
   premio: "Trofeo con gafas de sol",
@@ -48,10 +49,10 @@ function borradorDe(pantalla?: Pantalla) {
     fondo: pantalla?.fondo ?? ("verde" as Fondo),
     tipo: d?.tipo ?? ("monton" as Dibujo["tipo"]),
     icono: d?.tipo === "monton" ? d.icono : ICONOS[0],
-    cantidad: d?.tipo === "monton" || d?.tipo === "libros" ? String(d.cantidad) : "",
+    cantidad: d?.tipo === "monton" || d?.tipo === "libros" || d?.tipo === "acreditacion" ? String(d.cantidad) : "",
     hasta: d?.tipo === "contador" ? String(d.hasta) : "",
     unidad: d?.tipo === "contador" ? d.unidad : "",
-    rotulo: d?.tipo === "tele" ? d.rotulo : "",
+    rotulo: d?.tipo === "tele" ? d.rotulo : d?.tipo === "acreditacion" ? d.nombre : "",
     noches: d?.tipo === "colchon" ? String(d.noches) : "",
     filas: Array.from({ length: 5 }, (_, i) => filas[i] ?? { nombre: "", cifra: "" }),
     discos: d?.tipo === "discos" ? d.discos : ICONOS.slice(0, 3).map((icono) => ({ icono, nombre: "" })),
@@ -70,6 +71,7 @@ function datosDe(b: Borrador): DatosPantalla {
     libros: { tipo: "libros", cantidad: entero(b.cantidad) },
     contador: { tipo: "contador", hasta: entero(b.hasta), unidad: b.unidad },
     tele: { tipo: "tele", rotulo: b.rotulo },
+    acreditacion: { tipo: "acreditacion", nombre: b.rotulo, cantidad: entero(b.cantidad) },
   };
   return { frase: b.frase, giro: b.giro, remate: b.remate, personas: b.personas, fondo: b.fondo, dibujo: dibujos[b.tipo] ?? ({ tipo: b.tipo } as Dibujo) };
 }
@@ -81,7 +83,7 @@ function paraVista(datos: DatosPantalla): DatosPantalla {
     ...datos,
     frase: datos.frase || "Aquí va la frase",
     dibujo:
-      dibujo.tipo === "monton" || dibujo.tipo === "libros" ? { ...dibujo, cantidad: cuantos(dibujo.cantidad) }
+      dibujo.tipo === "monton" || dibujo.tipo === "libros" || dibujo.tipo === "acreditacion" ? { ...dibujo, cantidad: cuantos(dibujo.cantidad) }
       : dibujo.tipo === "colchon" ? { ...dibujo, noches: cuantos(dibujo.noches) }
       : dibujo.tipo === "contador" ? { ...dibujo, hasta: cuantos(dibujo.hasta, 999999) }
       : dibujo,
@@ -209,6 +211,12 @@ export function FormularioPantalla({ canciones, pantalla }: { canciones: { slug:
           </div>
         )}
         {borrador.tipo === "tele" && campoSuelto("rotulo", "Rótulo en la pantalla")}
+        {borrador.tipo === "acreditacion" && (
+          <div className={estilos.fila}>
+            {campoSuelto("rotulo", "Nombre en la acreditación")}
+            {numero("cantidad", "Cuántas bajas", "Del 1 al 100.")}
+          </div>
+        )}
         {borrador.tipo === "colchon" && numero("noches", "Cuántas lunas salen")}
         {borrador.tipo === "bufandas" && (
           <fieldset className={estilos.grupo}>

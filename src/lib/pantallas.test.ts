@@ -40,6 +40,7 @@ test("acepta todos los dibujos y una pantalla de grupo sin protagonista", () => 
     { tipo: "contador", hasta: 999999, unidad: "horas" },
     { tipo: "contador", hasta: 1, unidad: "" },
     { tipo: "tele", rotulo: "Lucía Íñiguez" },
+    { tipo: "acreditacion", nombre: "Lucía", cantidad: 23 },
   ])
     expect(conDibujo(dibujo)).toMatchObject({ ok: true, datos: { dibujo } });
   expect(validarPantalla({ ...buena, personas: [] }).ok).toBe(true);
@@ -68,6 +69,8 @@ test.each([
   ["contador con unidad larga", { dibujo: { tipo: "contador", hasta: 3, unidad: "a".repeat(21) } }],
   ["tele sin rótulo", { dibujo: { tipo: "tele", rotulo: " " } }],
   ["tele con rótulo largo", { dibujo: { tipo: "tele", rotulo: "a".repeat(21) } }],
+  ["acreditación sin nombre", { dibujo: { tipo: "acreditacion", nombre: " ", cantidad: 3 } }],
+  ["acreditación con nombre largo", { dibujo: { tipo: "acreditacion", nombre: "a".repeat(21), cantidad: 3 } }],
 ])("rechaza %s", (_, cambio) => {
   expect(validarPantalla({ ...buena, ...cambio }).ok).toBe(false);
 });
@@ -81,6 +84,7 @@ test.each([0, 101, 3.5, NaN, "94"])("no acepta %s como cantidad ni como noches",
   expect(conDibujo({ tipo: "monton", icono: "luna", cantidad: n })).toEqual({ ok: false, error: `La cantidad tiene ${pega}` });
   expect(conDibujo({ tipo: "colchon", noches: n })).toEqual({ ok: false, error: `Las noches tienen ${pega}` });
   expect(conDibujo({ tipo: "libros", cantidad: n })).toEqual({ ok: false, error: `Los libros tienen ${pega}` });
+  expect(conDibujo({ tipo: "acreditacion", nombre: "Lucía", cantidad: n })).toEqual({ ok: false, error: `Las bajas tienen ${pega}` });
 });
 
 test.each([0, 1000000, 3.5, NaN, "94"])("no acepta %s como cifra del contador", (hasta) => {

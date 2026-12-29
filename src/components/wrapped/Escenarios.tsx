@@ -543,6 +543,76 @@ export const Tele = ({ rotulo }: { rotulo: string }) => (
 );
 
 // Confetti, except over the stars and the numbers.
+const PUESTOS = ["Matemáticas", "Lengua", "Música", "Inglés", "Gimnasia", "Recepción", "Comedor", "TODO"];
+const CHUPETES = [
+  { x: 24, y: 112, giro: -20, color: VERDE },
+  { x: 298, y: 150, giro: 25, color: ORO },
+  { x: 20, y: 204, giro: 15, color: AZUL },
+  { x: 302, y: 244, giro: -15, color: NARANJA },
+  { x: 298, y: 60, giro: -30, color: ROSA },
+  { x: 26, y: 286, giro: -35, color: ORO },
+  { x: 64, y: 44, giro: 30, color: NARANJA },
+  { x: 238, y: 26, giro: 10, color: VERDE },
+];
+
+export const Acreditacion = ({ nombre, cantidad }: { nombre: string; cantidad: number }) => (
+  <Lateral>
+    {CHUPETES.map(({ x, y, giro, color }, i) => (
+      <g key={i} transform={`translate(${x} ${y}) rotate(${giro})`}>
+        <g className={estilos.brotar} style={variables({ "--a": `${1.6 + i * 0.5}s` })} stroke={TINTA} strokeWidth="2.6">
+          <circle cy="13" r="9" fill="none" stroke={TINTA} strokeWidth="8" />
+          <circle cy="13" r="9" fill="none" stroke={color} strokeWidth="3.4" />
+          <path d="M-5 -4Q-9 -20 0 -21T5 -4Z" fill="#f6dcae" />
+          <path d="M-19 -5Q0 -10 19 -5 21 5 10 7 0 3 -10 7 -21 5 -19 -5Z" fill={color} strokeLinejoin="round" />
+        </g>
+      </g>
+    ))}
+    <g className={estilos.pendulo}>
+      <path d="M160 4 138 74M160 4 182 74" stroke={TINTA} strokeWidth="15" strokeLinecap="round" />
+      <path d="M160 4 138 74M160 4 182 74" stroke={VERDE} strokeWidth="9" strokeLinecap="round" />
+      <rect x="46" y="76" width="228" height="220" rx="16" fill="#ffffff" stroke={TINTA} strokeWidth="5" />
+      <path d="M48.5 106V92Q48.5 78.5 62 78.5H258Q271.5 78.5 271.5 92V106Z" fill={VERDE} />
+      <rect x="132" y="66" width="56" height="18" rx="6" fill={ORO} stroke={TINTA} strokeWidth="4" />
+      <clipPath id="foto">
+        <rect x="62" y="118" width="74" height="84" rx="8" />
+      </clipPath>
+      <g clipPath="url(#foto)">
+        <rect x="62" y="118" width="74" height="84" fill={AZUL} />
+        <path d="M76 190Q72 164 78 150 78 126 99 126T120 150Q126 164 122 190Z" fill="#6b3a1e" />
+        <path d="M66 206Q66 184 90 182H108Q132 184 132 206Z" fill={NARANJA} />
+        <path d="M91 168H107V184Q99 192 91 184Z" fill="#e3b48c" />
+        <path d="M82 152Q82 177 99 177T116 152Q115 134 99 134T82 152Z" fill={PIELES[0]} />
+        <path d="M106 138Q96 147 81 154 77 129 100 127T119 157Q110 149 106 138Z" fill="#6b3a1e" />
+        <path d="M91 155v2.5M107 155v2.5" stroke={TINTA} strokeWidth="3.6" strokeLinecap="round" />
+        <path d="M91 164q8 8 16 0Z" fill={TINTA} />
+      </g>
+      <rect x="62" y="118" width="74" height="84" rx="8" fill="none" stroke={TINTA} strokeWidth="3" />
+      <text x="148" y="152" className={estilos.rotulo} fontSize={Math.min(38, 190 / nombre.length)} fill={TINTA}>
+        {nombre}
+      </text>
+      <text x="148" y="174" fontSize="13" fontWeight="700" fill={TINTA}>
+        Baja n.º
+      </text>
+      <rect x="62" y="214" width="196" height="50" rx="7" fill={TINTA} />
+      {PUESTOS.map((puesto, i) => {
+        const ultimo = i === PUESTOS.length - 1;
+        return (
+          <g key={puesto} className={ultimo ? estilos.puestoFinal : estilos.puesto} style={variables({ "--a": `${1.6 + i * 0.5}s` })}>
+            <text x="160" y={ultimo ? 253 : 249} textAnchor="middle" className={estilos.rotulo} fontSize={ultimo ? 40 : 27} fill={ultimo ? ORO : "#ffffff"}>
+              {puesto}
+            </text>
+            <text x="148" y="201" className={estilos.rotulo} fontSize="28" fill={GUINDA}>
+              {Math.ceil((cantidad * (i + 1)) / PUESTOS.length)}
+            </text>
+          </g>
+        );
+      })}
+      <path d="M62 239H258" stroke="#ffffff" strokeWidth="1.5" opacity="0.25" />
+      <path d="M66 273v14M72 273v14M82 273v14M87 273v14M98 273v14M108 273v14M112 273v14M124 273v14M134 273v14M140 273v14M150 273v14M156 273v14M168 273v14M173 273v14M184 273v14M194 273v14M200 273v14M210 273v14M216 273v14M228 273v14M233 273v14M244 273v14M254 273v14" stroke={TINTA} strokeWidth="3" />
+    </g>
+  </Lateral>
+);
+
 const PAPELILLOS = Array.from({ length: 60 }, (_, i) => ({
   x: -4 + ((i * 97) % 336),
   y: ((i * 61) % 330) - 20,
