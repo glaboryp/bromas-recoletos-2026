@@ -20,7 +20,7 @@
 @media (min-width: 900px) {
   .columnas {
     grid-template-columns: 5fr 6fr;
-    gap: 72px;
+    gap: min(10vw, 128px);
     align-items: start;
   }
 
