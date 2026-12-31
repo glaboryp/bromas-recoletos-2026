@@ -13,7 +13,7 @@ El repositorio es público: aquí, en el código y en los tests no van nombres r
 - Al entrar intenta empezar sola. Si el navegador no lo permite, espera al botón de reproducir sin dar error.
 - Sin tiempos, o si no hay tantos como versos, salen el reproductor y el botón de la letra, sin karaoke.
 
-**Tiempos:** cada canción guarda `tiempos`, el segundo en que empieza cada verso. No cuentan las líneas en blanco. Se corrigen en el panel, un verso por línea (`1:02,5 Texto`). Al cambiar el audio se borran.
+**Tiempos:** cada canción guarda `tiempos`, el segundo en que empieza cada verso. No cuentan las líneas en blanco. No se tocan desde el panel: se escriben en el almacén con un script. Corregir una palabra de la letra no les afecta; añadir o quitar versos apaga el karaoke hasta rehacerlos. Al cambiar el audio se borran.
 
 **Alternativas**
 

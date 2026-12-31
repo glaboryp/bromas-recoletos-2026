@@ -153,8 +153,9 @@ test("con solo para quién se guarda, y su dirección no cambia al completarla",
 });
 
 test("los tiempos se conservan al corregir la letra y se borran al cambiar el audio", async () => {
-  const { slug } = await crearCancion({ ...datos(), tiempos: [1.5] });
+  const { slug } = await crearCancion(datos());
   vi.advanceTimersByTime(10);
+  nube.set(`dev/canciones/${slug}/1005.json`, JSON.stringify({ ...(await obtenerCancion(slug)), tiempos: [1.5] }));
   await editarCancion(slug, { ...datos(), letra: "Sueña" });
   expect((await obtenerCancion(slug))?.tiempos).toEqual([1.5]);
   vi.advanceTimersByTime(10);

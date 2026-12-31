@@ -76,7 +76,6 @@ export async function crearCancion(datos: DatosCancion): Promise<Cancion> {
     letra,
     caratulaUrl: datos.caratulaUrl ?? null,
     audioUrl: datos.audioUrl ?? null,
-    tiempos: datos.tiempos,
     slug: crearSlug(para, canciones.map((c) => c.slug)),
     creadaEn: new Date().toISOString(),
   };
@@ -94,7 +93,7 @@ export async function editarCancion(slug: string, datos: DatosCancion): Promise<
     letra: datos.letra ?? antes.letra,
     caratulaUrl: datos.caratulaUrl ?? antes.caratulaUrl,
     audioUrl: datos.audioUrl ?? antes.audioUrl,
-    tiempos: datos.tiempos ?? (datos.audioUrl && datos.audioUrl !== antes.audioUrl ? undefined : antes.tiempos),
+    tiempos: datos.audioUrl && datos.audioUrl !== antes.audioUrl ? undefined : antes.tiempos,
   };
   const nuevos = [cancion.caratulaUrl, cancion.audioUrl];
   const viejos = [antes.caratulaUrl, antes.audioUrl];
