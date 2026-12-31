@@ -36,9 +36,6 @@ export default async function PaginaCancion({ params }: PageProps<"/canciones/[s
       </Link>
       <div className={estilos.columnas}>
         <Reproductor cancion={cancion} />
-        <section className={estilos.letra} aria-label="Letra">
-          {cancion.letra || "La letra llega muy pronto."}
-        </section>
       </div>
     </main>
   );

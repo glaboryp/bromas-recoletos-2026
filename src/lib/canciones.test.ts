@@ -30,6 +30,10 @@ test("acepta una canción completa y una sin audio", () => {
   expect(validarDatos({ ...buenos, audioUrl: undefined }, true).ok).toBe(true);
 });
 
+test("acepta los tiempos de la letra", () => {
+  expect(validarDatos({ tiempos: [0, 1.5, 1.5] }, false)).toEqual({ ok: true, datos: { tiempos: [0, 1.5, 1.5] } });
+});
+
 test("para crear basta con para quién", () => {
   expect(validarDatos({ para: "Lucía" }, true)).toEqual({ ok: true, datos: { titulo: "", para: "Lucía", letra: "" } });
   expect(validarDatos({ titulo: "a", letra: "b" }, true)).toEqual({ ok: false, error: "Falta para quién es la canción." });
@@ -60,6 +64,8 @@ test.each([
   ["título larguísimo", { titulo: "a".repeat(81) }],
   ["carátula de otro sitio", { caratulaUrl: "https://malo.com/x.jpg" }],
   ["host parecido", { caratulaUrl: "https://public.blob.vercel-storage.com.malo.com/x.jpg" }],
+  ["tiempos desordenados", { tiempos: [3, 1] }],
+  ["tiempos que no son números", { tiempos: ["1"] }],
   ["audio que no es URL", { audioUrl: "javascript:alert(1)" }],
 ])("rechaza %s", (_, cambio) => {
   expect(validarDatos({ ...buenos, ...cambio }, true).ok).toBe(false);

@@ -152,6 +152,16 @@ test("con solo para quién se guarda, y su dirección no cambia al completarla",
   expect((await listarCanciones()).map((c) => c.slug)).toEqual(["lucia-2"]);
 });
 
+test("los tiempos se conservan al corregir la letra y se borran al cambiar el audio", async () => {
+  const { slug } = await crearCancion({ ...datos(), tiempos: [1.5] });
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { ...datos(), letra: "Sueña" });
+  expect((await obtenerCancion(slug))?.tiempos).toEqual([1.5]);
+  vi.advanceTimersByTime(10);
+  await editarCancion(slug, { audioUrl: archivo("otro.mp3") });
+  expect((await obtenerCancion(slug))?.tiempos).toBeUndefined();
+});
+
 test("dos personas pueden completar a la vez campos distintos", async () => {
   const { slug } = await crearCancion({ para: "Lucía" });
   vi.advanceTimersByTime(10);

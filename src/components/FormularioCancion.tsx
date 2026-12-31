@@ -8,6 +8,7 @@ import { guardar } from "@/app/panel/acciones";
 import estilos from "@/app/panel/panel.module.css";
 import { comprobarAudio, LADO_RECOMENDADO, prepararCaratula } from "@/lib/archivos";
 import { type Cancion, normalizarLetra } from "@/lib/canciones";
+import { escribirTiempos, leerTiempos } from "@/lib/karaoke";
 
 type Errores = { caratula?: string; audio?: string; general?: string };
 
@@ -19,6 +20,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
   const [progreso, setProgreso] = useState<{ texto: string; valor: number } | null>(null);
   const [preparando, setPreparando] = useState(false);
   const [avisoPapel, setAvisoPapel] = useState("");
+  const [tiemposAntes] = useState(() => escribirTiempos(cancion?.tiempos ?? [], cancion?.letra ?? ""));
   const subidos = useRef(new Map<Blob, string>());
 
   async function elegirCaratula(archivo: File | undefined) {
@@ -86,6 +88,10 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
       return cancion && normalizarLetra(valor) === normalizarLetra(cancion[campo]) ? undefined : valor;
     };
 
+    const textoTiempos = normalizarLetra(String(campos.get("tiempos")));
+    const leidos = textoTiempos === normalizarLetra(tiemposAntes) ? null : leerTiempos(textoTiempos, normalizarLetra(String(campos.get("letra"))));
+    if (leidos && !leidos.ok) return setErrores({ general: leidos.error });
+
     setErrores({});
     setProgreso({ texto: "Guardando…", valor: 0 });
     try {
@@ -99,6 +105,7 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
         letra: cambiado("letra"),
         caratulaUrl,
         audioUrl,
+        tiempos: leidos?.tiempos,
       });
       if (resultado.ok) return router.push("/panel");
       setErrores({ general: resultado.error });
@@ -144,6 +151,13 @@ export function FormularioCancion({ raiz, cancion }: { raiz: string; cancion?: C
           MP3 o M4A, hasta 20 MB. {cancion?.audioUrl ? "Ya hay un audio: elige otro solo si quieres cambiarlo." : "Puedes añadirlo más tarde."}
         </p>
         {errores.audio && <p className="error" role="alert">{errores.audio}</p>}
+      </div>
+      <div className={estilos.campo}>
+        <label htmlFor="tiempos">Tiempos de la letra</label>
+        <textarea id="tiempos" name="tiempos" defaultValue={tiemposAntes} aria-describedby="tiempos-ayuda" />
+        <p id="tiempos-ayuda" className={estilos.ayuda}>
+          Opcional. Un verso por línea, con el momento en que empieza: 1:02,5. El texto de al lado es solo una guía. Sin tiempos, o si no hay uno por verso, la letra no sale como karaoke.
+        </p>
       </div>
       <p role="status">{avisoPapel}</p>
       {errores.general && <p className="error" role="alert">{errores.general}</p>}

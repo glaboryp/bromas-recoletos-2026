@@ -8,7 +8,8 @@
 - **Roscón:** agujero vacío, sin nada dentro.
 - **Fundas:** cuadradas, esquinas rectas, sin sombras. La carátula manda y nada se le pone encima.
 - **Papel:** contraportada blanca para gastar poca tinta.
-- **Movimiento:** solo gira el roscón, y se para con `prefers-reduced-motion`.
+- **Letra:** de primeras, tipo karaoke: el verso que suena, en Bagel Fat One sobre el verde, con los anteriores apagados encima. Los siguientes no se enseñan. La hoja blanca sale con «Ver letra completa».
+- **Movimiento:** solo gira el roscón y suben los versos, y se para con `prefers-reduced-motion`.
 
 ## Wrapped
 

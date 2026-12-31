@@ -5,10 +5,11 @@ export type Cancion = {
   letra: string;
   caratulaUrl: string | null;
   audioUrl: string | null;
+  tiempos?: number[];
   creadaEn: string;
 };
 
-export type DatosCancion = { titulo?: string; para?: string; letra?: string; caratulaUrl?: string; audioUrl?: string };
+export type DatosCancion = { titulo?: string; para?: string; letra?: string; caratulaUrl?: string; audioUrl?: string; tiempos?: number[] };
 
 export const tituloVisible = ({ titulo, para }: Cancion) => titulo || `Canción para ${para}`;
 
@@ -47,6 +48,9 @@ function esArchivo(valor: unknown, extension: RegExp): valor is string {
   return url.protocol === "https:" && url.host.endsWith(".public.blob.vercel-storage.com") && extension.test(url.pathname);
 }
 
+const sonTiempos = (valor: unknown): valor is number[] =>
+  Array.isArray(valor) && valor.length <= 1000 && valor.every((t, i) => Number.isFinite(t) && t >= (i ? valor[i - 1] : 0));
+
 export function validarDatos(entrada: unknown, esNueva: boolean): { ok: true; datos: DatosCancion } | { ok: false; error: string } {
   const e = (entrada ?? {}) as Record<string, unknown>;
   const texto = (v: unknown) => (typeof v === "string" ? v.normalize("NFC") : esNueva ? "" : undefined);
@@ -54,7 +58,7 @@ export function validarDatos(entrada: unknown, esNueva: boolean): { ok: true; da
   const para = texto(e.para)?.trim();
   const letraSinLimpiar = texto(e.letra);
   const letra = letraSinLimpiar && normalizarLetra(letraSinLimpiar);
-  const { caratulaUrl, audioUrl } = e;
+  const { caratulaUrl, audioUrl, tiempos } = e;
 
   if (titulo && titulo.length > 80) return { ok: false, error: "El título no puede pasar de 80 caracteres." };
   if (para === "") return { ok: false, error: "Falta para quién es la canción." };
@@ -62,8 +66,9 @@ export function validarDatos(entrada: unknown, esNueva: boolean): { ok: true; da
   if (letra && letra.length > 10_000) return { ok: false, error: "La letra es demasiado larga." };
   if (caratulaUrl !== undefined && !esArchivo(caratulaUrl, /\.jpg$/)) return { ok: false, error: "La carátula no es válida." };
   if (audioUrl !== undefined && !esArchivo(audioUrl, /\.(mp3|m4a)$/)) return { ok: false, error: "El audio no es válido." };
+  if (tiempos !== undefined && !sonTiempos(tiempos)) return { ok: false, error: "Los tiempos de la letra no son válidos." };
 
-  return { ok: true, datos: { titulo, para, letra, caratulaUrl, audioUrl } };
+  return { ok: true, datos: { titulo, para, letra, caratulaUrl, audioUrl, tiempos } };
 }
 
 export function ultimasVersiones(pathnames: string[]): { vigentes: Record<string, string>; obsoletas: string[] } {
