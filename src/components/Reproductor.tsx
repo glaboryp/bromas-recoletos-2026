@@ -111,7 +111,7 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
         {hayKaraoke && !letraEntera && (
           <div className={estilos.karaoke}>
             <div key={actual} className={estilos.versos}>
-              {actual < 0 && <p>La letra irá saliendo según se cante.</p>}
+              {actual < 0 && <p>[Música]</p>}
               {versos.slice(Math.max(0, actual - 3), actual + 1).map((verso, i) => (
                 <p key={i}>{verso}</p>
               ))}
