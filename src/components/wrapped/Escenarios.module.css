@@ -286,6 +286,91 @@
   animation: nubarron 1.1s var(--a) both;
 }
 
+.alejarse {
+  transform-origin: 200px 3.3px;
+  animation: alejarse 1.5s 1.7s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+
+.paisaje {
+  animation: pista 5s linear infinite;
+}
+
+/* The wall has a hole for the television. It starts so large that the hole is bigger than any screen. */
+.salon {
+  transform-origin: 200px 21px;
+  animation: salon 1.5s 1.7s both;
+}
+
+.muslo {
+  transform: rotate(-103.6deg);
+  animation: muslo 0.8s linear infinite;
+}
+
+.espinilla {
+  transform: rotate(107.5deg);
+  transform-origin: 0 21px;
+  animation: espinilla 0.8s linear infinite;
+}
+
+.otraPierna {
+  animation-delay: -0.4s;
+}
+
+.muslo.otraPierna {
+  transform: rotate(-64.6deg);
+}
+
+.espinilla.otraPierna {
+  transform: rotate(64.6deg);
+}
+
+.biela {
+  transform-origin: 204px 100px;
+  animation: girar 0.8s linear infinite;
+}
+
+.desenrollar {
+  animation: desenrollar 2.6s 0.2s linear both;
+}
+
+.rollo {
+  transform-origin: 244px 116px;
+  animation: girar 0.87s 0.2s linear 3;
+}
+
+.paso {
+  transform: rotate(-24deg);
+  animation: paso 0.26s 0.2s ease-in-out 10 alternate;
+}
+
+.otroPaso {
+  transform: rotate(24deg);
+  animation-direction: alternate-reverse;
+}
+
+/* Hidden at rest: the road has already run it over. */
+.volcar {
+  opacity: 0;
+  transform-origin: 204px 126px;
+  animation: volcar 0.4s var(--a) ease-in both;
+}
+
+/* Hidden at rest: without animation the sun is already up. */
+.luna {
+  opacity: 0;
+  animation: ocultarse 1s 2.4s ease-in both;
+}
+
+.amanecer {
+  animation: ascender 1.2s 3s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bostezo {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: hablar 1.4s ease-in-out infinite alternate;
+}
+
 .estampar {
   transform-origin: 200px 118px;
   animation: estampar 0.6s 1.5s cubic-bezier(0.5, 0, 0.3, 1) both;
@@ -841,6 +926,176 @@
   to {
     opacity: 1;
     transform: scale(0.95);
+  }
+}
+
+@keyframes alejarse {
+  from {
+    transform: scale(4);
+  }
+}
+
+@keyframes salon {
+  from {
+    transform: scale(26);
+    animation-timing-function: ease-in;
+  }
+
+  35% {
+    transform: scale(5);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.3, 1);
+  }
+}
+
+@keyframes muslo {
+  0% {
+    transform: rotate(-103.6deg);
+  }
+
+  8.33% {
+    transform: rotate(-100.9deg);
+  }
+
+  16.67% {
+    transform: rotate(-93.0deg);
+  }
+
+  25% {
+    transform: rotate(-82.8deg);
+  }
+
+  33.33% {
+    transform: rotate(-73.1deg);
+  }
+
+  41.67% {
+    transform: rotate(-66.7deg);
+  }
+
+  50% {
+    transform: rotate(-64.6deg);
+  }
+
+  58.33% {
+    transform: rotate(-66.4deg);
+  }
+
+  66.67% {
+    transform: rotate(-71.4deg);
+  }
+
+  75% {
+    transform: rotate(-79.4deg);
+  }
+
+  83.33% {
+    transform: rotate(-89.7deg);
+  }
+
+  91.67% {
+    transform: rotate(-99.3deg);
+  }
+
+  100% {
+    transform: rotate(-103.6deg);
+  }
+}
+
+@keyframes espinilla {
+  0% {
+    transform: rotate(107.5deg);
+  }
+
+  8.33% {
+    transform: rotate(95.8deg);
+  }
+
+  16.67% {
+    transform: rotate(81.8deg);
+  }
+
+  25% {
+    transform: rotate(68.5deg);
+  }
+
+  33.33% {
+    transform: rotate(59.4deg);
+  }
+
+  41.67% {
+    transform: rotate(57.9deg);
+  }
+
+  50% {
+    transform: rotate(64.6deg);
+  }
+
+  58.33% {
+    transform: rotate(76.7deg);
+  }
+
+  66.67% {
+    transform: rotate(90.8deg);
+  }
+
+  75% {
+    transform: rotate(103.7deg);
+  }
+
+  83.33% {
+    transform: rotate(112.3deg);
+  }
+
+  91.67% {
+    transform: rotate(113.7deg);
+  }
+
+  100% {
+    transform: rotate(107.5deg);
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes desenrollar {
+  from {
+    transform: translateX(-300px);
+  }
+}
+
+@keyframes paso {
+  from {
+    transform: rotate(24deg);
+  }
+
+  to {
+    transform: rotate(-24deg);
+  }
+}
+
+@keyframes volcar {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: rotate(100deg) scale(0);
+  }
+}
+
+@keyframes ocultarse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(120px);
   }
 }
 

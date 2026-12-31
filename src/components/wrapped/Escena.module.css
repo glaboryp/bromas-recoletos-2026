@@ -38,6 +38,16 @@
   --remate: 4.8s;
 }
 
+.escena[data-dibujo="bici"] {
+  --giro: 2.6s;
+  --remate: 4s;
+}
+
+.escena[data-dibujo="calles"] {
+  --giro: 2s;
+  --remate: 4s;
+}
+
 .escena[data-dibujo="contador"] {
   --remate: 3.4s;
 }

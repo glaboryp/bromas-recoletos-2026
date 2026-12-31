@@ -791,11 +791,11 @@ const Miembro = ({ d, color, ancho = 9, ...resto }: { d: string; color: string; 
   </g>
 );
 
-const Cabeza = ({ x, y }: { x: number; y: number }) => (
+const Cabeza = ({ x, y, pelo = PELO_CASTANO }: { x: number; y: number; pelo?: string }) => (
   <g transform={`translate(${x} ${y})`}>
-    <path d="M-9 -4Q-23 -8 -24 9 -15 7 -9 2Z" fill={PELO_CASTANO} stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
+    <path d="M-9 -4Q-23 -8 -24 9 -15 7 -9 2Z" fill={pelo} stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
     <circle r="11.5" fill={PIELES[0]} stroke={TINTA} strokeWidth="2.2" />
-    <path d="M9 -6.500Q0 -2 -5 -2 -6 4 -9.5 5.5 -13.5 -4 -7 -9.5 2 -14.5 9 -6.500Z" fill={PELO_CASTANO} />
+    <path d="M9 -6.500Q0 -2 -5 -2 -6 4 -9.5 5.5 -13.5 -4 -7 -9.5 2 -14.5 9 -6.500Z" fill={pelo} />
     <path d="M1 -.5v2M7 -.5v2" stroke={TINTA} strokeWidth="2.4" strokeLinecap="round" />
     <path d="M1.5 5q3 2.5 5.5 0" fill="none" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
   </g>
@@ -897,4 +897,208 @@ export const Humo = () => (
       <Cabeza x={148} y={19} />
     </Sala>
   </Lateral>
+);
+
+const PIEDRA = "#fff3dc";
+
+/* Television coordinates: the ground is at y 33. */
+const Monumentos = ({ x }: { x: number }) => (
+  <g transform={`translate(${x} 33)`}>
+    <path d="M0 -4Q18 -11 36 -5T74 -5 120 -4H121V3H0Z" fill={VERDE} />
+    <path d="M10 0Q16 -7 17 -25H19Q20 -7 26 0H22Q18 -6 14 0ZM13 -8H23M15 -14H21" fill={GUINDA} stroke={GUINDA} strokeWidth="1.2" />
+    <path d="M37 0 50 -17 63 0Z" fill={ORO} />
+    <path d="M50 -17 63 0H54Z" fill={NARANJA} />
+    <g transform="rotate(8 76 0)">
+      <path d="M72 0V-22H80V0Z" fill={PIEDRA} />
+      <path d="M71 -5H81M71 -10H81M71 -15H81M71 -20H81" stroke={TINTA} strokeWidth="0.9" />
+    </g>
+    <path d="M97 0 99 -15H105L107 0Z" fill="#ffffff" />
+    <path d="M98 -15Q102 -21 106 -15Z" fill={GUINDA} />
+    <path d="M94 -23 110 -7M110 -23 94 -7" stroke={TINTA} strokeWidth="1.6" strokeLinecap="round" />
+  </g>
+);
+
+const Pierna = ({ otra }: { otra?: boolean }) => (
+  <g transform="translate(185 74)">
+    <g className={`${estilos.muslo} ${otra ? estilos.otraPierna : ""}`}>
+      <path d="M0 0V21" stroke={TINTA} strokeWidth="12" strokeLinecap="round" />
+      <g className={`${estilos.espinilla} ${otra ? estilos.otraPierna : ""}`}>
+        <path d="M0 21V40" stroke={TINTA} strokeWidth="9.5" strokeLinecap="round" />
+        <path d="M-4 39H4Q12 40 12 46H-4Z" fill="#ffffff" stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
+      </g>
+    </g>
+  </g>
+);
+
+export const Bici = () => (
+  <Escenario>
+    <g className={estilos.alejarse}>
+      <path d="M-400 -400H800V33H-400Z" fill={AZUL} />
+      <path d="M-400 32.500H800V200H-400Z" fill={TINTA} />
+      <g className={estilos.paisaje}>
+        {[60, 180, 300, 420].map((x) => (
+          <Monumentos key={x} x={x} />
+        ))}
+        <path d="M60 36.500H560" stroke="#ffffff" strokeWidth="0.9" strokeDasharray="6 4" />
+      </g>
+    </g>
+    <g className={estilos.salon}>
+      <path d="M-300 -400H700V160H-300ZM162 3V39H238V3Z" fill="var(--fondo)" fillRule="evenodd" />
+      <rect x="160" y="1" width="80" height="40" rx="4" fill="none" stroke="#ffffff" strokeWidth="4.5" />
+      <path d="M-300 111H700V160H-300Z" fill={NARANJA} />
+      <path d="M-300 111H700" stroke="#ffffff" strokeWidth="3" />
+      <ellipse cx="200" cy="123" rx="64" ry="6.5" fill={ROSA} />
+      <g stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round">
+        <path d="M30 84Q30 68 44 68H104Q118 68 118 84V104H30Z" fill={GUINDA} />
+        <path d="M20 90a8 8 0 0 1 16 0V100H112V90a8 8 0 0 1 16 0V118H20Z" fill={GUINDA} />
+        <path d="M74 70V100" fill="none" />
+        <path d="M34 46H114V50H34Z" fill={ORO} />
+        {[44, 60, 76, 92].map((x, i) => (
+          <g key={x}>
+            <path d={`M${x} 34H${x + 11}V46H${x}Z`} fill="#ffffff" />
+            <path d={`M${x - 1} 30H${x + 12}V34H${x - 1}Z`} fill={[GUINDA, AZUL, NARANJA, ROSA][i]} />
+          </g>
+        ))}
+        <path d="M312 120V38M300 122 312 114 324 122M312 44H338" fill="none" strokeWidth="4" strokeLinecap="round" />
+        <path d="M338 44v5" fill="none" />
+        <path d="M338 49 356 57 360 92H316L320 57Z" fill={TINTA} />
+        <path d="M330 53 338 74 346 53Z" fill="#ffffff" />
+        <path d="M338 56 332 52V60ZM338 56 344 52V60Z" fill={GUINDA} strokeWidth="1" />
+        <path d="M-120 40H-50V84H-120Z" fill={PIEDRA} />
+        <path d="M-114 78 -92 54 -80 68 -72 60 -56 78Z" fill={AZUL} />
+        <path d="M450 40H520V84H450Z" fill={PIEDRA} />
+        <circle cx="485" cy="62" r="13" fill={ORO} />
+        {[-160, 560].map((x) => (
+          <g key={x}>
+            <path d={`M${x} 98Q${x - 30} 86 ${x - 26} 60 ${x - 4} 66 ${x} 98 ${x - 8} 60 ${x + 4} 42 ${x + 14} 66 ${x} 98 ${x + 8} 68 ${x + 28} 62 ${x + 28} 88 ${x} 98Z`} fill={VERDE} />
+            <path d={`M${x - 14} 96H${x + 14}L${x + 10} 120H${x - 10}Z`} fill={ROSA} />
+          </g>
+        ))}
+      </g>
+    </g>
+    <g transform="translate(200 122) scale(.84) translate(-207 -122)">
+      <Pierna otra />
+      <g stroke={TINTA} strokeLinejoin="round" strokeLinecap="round">
+        <path d="M172 120H242M190 120 184 80M224 118 229 62" fill="none" strokeWidth="8" />
+        <path d="M172 120H242M190 120 184 80M224 118 229 62" fill="none" stroke="#ffffff" strokeWidth="3.5" />
+        <path d="M173 76Q184 73 197 78 192 84 180 83 173 82 173 76Z" fill={GUINDA} strokeWidth="2.2" />
+        <path d="M186 100H224" strokeWidth="6" />
+        <circle cx="224" cy="101" r="14" fill={NARANJA} strokeWidth="2.6" />
+        <circle cx="224" cy="101" r="4" fill="#ffffff" strokeWidth="2.2" />
+        <path d="M229 62 219 58" fill="none" strokeWidth="5" />
+        <path d="M225 46H240V58H225Z" fill="#ffffff" strokeWidth="2.2" />
+      </g>
+      <g className={estilos.biela}>
+        <path d="M204 93V107" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
+      </g>
+      <Pierna />
+      <Miembro d="M186 70 195 50" color={ORO} ancho={16} />
+      <Miembro d="M196 50 205 63 219 58" color={PIELES[0]} ancho={6} />
+      <g className={estilos.cantar}>
+        <Cabeza x={203} y={30} pelo={PELO_NEGRO} />
+        <path d="M192.5 25Q202 23 212 20" fill="none" stroke={GUINDA} strokeWidth="4.5" strokeLinecap="round" />
+      </g>
+      <path className={estilos.sudor} d="M184 34q5 7 0 9.500q-5 -2.5 0 -9.500Z" fill="#ffffff" stroke={TINTA} strokeWidth="1.2" />
+    </g>
+  </Escenario>
+);
+
+const ASFALTO = "#7d8f8b";
+const TIERRA = "#6b3f22";
+const alPasar = (x: number) => variables({ "--a": `${Math.max(0, 0.2 + (2.6 * (x + 40)) / 300).toFixed(2)}s` });
+
+const Edificio = ({ x, ancho, alto, color }: { x: number; ancho: number; alto: number; color: string }) => (
+  <g transform={`translate(${x} 104)`}>
+    <g className={estilos.brotar} style={alPasar(x)}>
+      <path d={`M${-ancho / 2} ${-alto}H${ancho / 2}V0H${-ancho / 2}Z`} fill={color} />
+      <path d={`M${-ancho / 2 - 2} ${-alto - 4}H${ancho / 2 + 2}V${-alto}H${-ancho / 2 - 2}Z`} fill={PIEDRA} />
+      {Array.from({ length: Math.floor((alto - 16) / 15) * 3 }, (_, i) => (
+        <rect key={i} x={((i % 3) - 1) * ancho * 0.29 - 3.5} y={8 - alto + Math.floor(i / 3) * 15} width="7" height="9" rx="1" fill={(i * 7 + ancho) % 4 ? TINTA : ORO} />
+      ))}
+      <path d="M-4.5 0V-10a4.5 4.5 0 0 1 9 0V0Z" fill={TINTA} />
+    </g>
+  </g>
+);
+
+const Fase = ({ x, n }: { x: number; n: number }) => (
+  <g transform={`translate(${x} 126)`}>
+    <path d="M0 0V-22" stroke={PIEDRA} strokeWidth="3" />
+    <rect x="-20" y="-38" width="40" height="17" rx="3" fill={ORO} />
+    <text y="-25.5" textAnchor="middle" className={estilos.rotulo} fontSize="11" fill={TINTA}>
+      Fase {n}
+    </text>
+  </g>
+);
+
+export const Calles = () => (
+  <Escenario>
+    {Array.from({ length: 40 }, (_, i) => (
+      <circle key={i} cx={-196 + i * 20.4} cy={4 + ((i * 37) % 58)} r={0.8 + (i % 3) * 0.4} fill="#ffffff" />
+    ))}
+    <g className={estilos.luna}>
+      <path d="M190 12a17 17 0 1 0 17 25a14 14 0 0 1 -17 -25Z" fill={ORO} />
+    </g>
+    <g className={estilos.amanecer}>
+      <circle cx="184" cy="36" r="24" fill={NARANJA} />
+      <circle cx="184" cy="36" r="19" fill={ORO} />
+      <path d="M173 32q4 3 8 0M187 32q4 3 8 0" fill="none" stroke={TINTA} strokeWidth="2.2" strokeLinecap="round" />
+      <ellipse className={estilos.bostezo} cx="184" cy="42" rx="4" ry="5" fill={TINTA} />
+    </g>
+    {[[-182, 40, 62, ROSA], [-138, 36, 78, AZUL], [-96, 40, 54, NARANJA], [-54, 36, 70, ROSA], [-14, 36, 58, AZUL], [26, 36, 80, GUINDA], [66, 36, 62, NARANJA], [108, 38, 74, ROSA]].map(([x, ancho, alto, color]) => (
+      <Edificio key={x} x={x as number} ancho={ancho as number} alto={alto as number} color={color as string} />
+    ))}
+    <g transform="translate(184 104)">
+      <g className={estilos.brotar} style={alPasar(184)}>
+        <g fill={PIEDRA} stroke={TINTA} strokeWidth="1.6" strokeLinejoin="round">
+          <path d="M-14 -46H14V-38H-14ZM-14 -46 0 -54 14 -46Z" />
+          <path d="M-39 -34H39V0H-39Z" />
+          <path d="M-41 -38H41V-33H-41Z" />
+        </g>
+        <path d="M-35.5 0V-18H-27.500V0ZM27.5 0V-18H35.500V0ZM-22.5 0V-17a5.5 5.5 0 0 1 11 0V0ZM11.5 0V-17a5.5 5.5 0 0 1 11 0V0ZM-6.5 0V-19a6.5 6.5 0 0 1 13 0V0Z" fill={TINTA} />
+        <path d="M-25 -31V0M-9 -31V0M9 -31V0M25 -31V0" stroke={NARANJA} strokeWidth="1.8" />
+        <path d="M-37 -42a2.5 2.5 0 1 1 5 0v4h-5ZM-25 -42a2.5 2.5 0 1 1 5 0v4h-5ZM20 -42a2.5 2.5 0 1 1 5 0v4h-5ZM32 -42a2.5 2.5 0 1 1 5 0v4h-5Z" fill={PIEDRA} />
+      </g>
+    </g>
+    {[[318, 40, 60], [372, 44, 78], [430, 40, 56], [486, 42, 72], [544, 42, 60], [594, 36, 74]].map(([x, ancho, alto]) => (
+      <path key={x} d={`M${x - ancho / 2} 104V${104 - alto}H${x + ancho / 2}V104`} fill="none" stroke={ROSA} strokeWidth="1.8" strokeDasharray="5 4" />
+    ))}
+    <path d="M-200 104H600V140H-200Z" fill={ASFALTO} />
+    <path d="M-200 105.500H600" stroke={PIEDRA} strokeWidth="3" />
+    <path d="M-192 122H600" stroke="#ffffff" strokeWidth="3.5" strokeDasharray="18 12" />
+    <g className={estilos.desenrollar}>
+      <path d="M252 104H1000V140H240Z" fill={TIERRA} />
+    </g>
+    {Array.from({ length: 16 }, (_, i) => (
+      <circle key={i} cx={282 + i * 21} cy={110 + ((i * 13) % 17)} r={1.2 + (i % 3) * 0.5} fill={ORO} opacity="0.5" />
+    ))}
+    <Fase x={330} n={2} />
+    <Fase x={430} n={3} />
+    <Fase x={530} n={4} />
+    <g className={estilos.volcar} style={alPasar(174)}>
+      <Fase x={204} n={1} />
+    </g>
+    <g className={estilos.desenrollar}>
+      <g stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round">
+        <path d="M235 101 249 91A12 12 0 0 1 266 107L256 128Z" fill="#5c6d69" />
+        <circle cx="244" cy="116" r="16.5" fill={ASFALTO} />
+      </g>
+      <g className={estilos.rollo}>
+        <path d="M244 116q3 -4 6 0t-5 6 -10 -5 8 -12 14 9 -9 15" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+      </g>
+      <g transform="translate(212 101)">
+        <g className={`${estilos.paso} ${estilos.otroPaso}`}>
+          <Miembro d="M0 0V20H4" color={AZUL} ancho={7} />
+        </g>
+        <g className={estilos.paso}>
+          <Miembro d="M0 0V20H4" color={AZUL} ancho={7} />
+        </g>
+        <Miembro d="M0 -2 8 -18" color={NARANJA} ancho={15} />
+        <path d="M-7 -8 8 -1M-3 -16 11 -9" stroke={ORO} strokeWidth="3" />
+        <Miembro d="M8 -17 13 -5 24 -3" color={PIELES[0]} ancho={5.5} />
+        <Cabeza x={15} y={-34} />
+        <path d="M2 -37Q2 -51 15 -51T28 -39L32 -38Q32 -35 29 -35.500L2 -35Z" fill="#ffffff" stroke={TINTA} strokeWidth="2" strokeLinejoin="round" />
+        <path d="M15 -51V-42" stroke={TINTA} strokeWidth="1.8" />
+      </g>
+    </g>
+  </Escenario>
 );
