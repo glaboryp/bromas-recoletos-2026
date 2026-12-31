@@ -26,7 +26,7 @@ export default async function PaginaCancion({ params }: PageProps<"/canciones/[s
   const cancion = await leerCancion((await params).slug);
   if (!cancion) notFound();
   return (
-    <main className="pagina">
+    <main className={`pagina ${estilos.pantalla}`}>
       <Logo />
       <Link href="/" className={estilos.volver}>
         <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

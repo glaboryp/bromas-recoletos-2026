@@ -29,3 +29,35 @@
     top: 24px;
   }
 }
+
+/* On a computer everything fits, so only the full lyrics scroll. Very short windows keep the normal page scroll. */
+@media (min-width: 900px) and (min-height: 560px) {
+  .pantalla {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding-bottom: 32px;
+  }
+
+  .pantalla > :not(.columnas) {
+    flex: none;
+    align-self: start;
+  }
+
+  .columnas {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .columnas > * {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .columnas > :first-child {
+    position: static;
+  }
+}

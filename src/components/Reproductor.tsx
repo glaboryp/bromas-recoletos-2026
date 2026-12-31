@@ -107,7 +107,7 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
       </div>
       <section aria-label="Letra">
         {!cancion.letra && <p className={estilos.hoja}>La letra llega muy pronto.</p>}
-        {cancion.letra && letraEntera && <p className={estilos.hoja}>{cancion.letra}</p>}
+        {cancion.letra && letraEntera && <p className={estilos.hoja} tabIndex={0}>{cancion.letra}</p>}
         {hayKaraoke && !letraEntera && (
           <div className={estilos.karaoke}>
             <div key={actual} className={estilos.versos}>

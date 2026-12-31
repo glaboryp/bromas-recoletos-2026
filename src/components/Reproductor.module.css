@@ -139,6 +139,7 @@
   flex-direction: column;
   justify-content: flex-end;
   height: 11rem;
+  padding-bottom: 0.4rem;
   overflow: hidden;
   mask-image: linear-gradient(transparent, #000 4rem);
 }
@@ -202,6 +203,54 @@
 
   .versos {
     font-size: 2.75rem;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 560px) {
+  /* The cover takes the height left by the title and the controls. */
+  .funda {
+    aspect-ratio: 100 / 78;
+    min-height: 0;
+    container-type: size;
+  }
+
+  .funda > * {
+    --lado: min(78cqw, 100cqh);
+  }
+
+  .caratula {
+    width: var(--lado);
+  }
+
+  .roscon {
+    left: calc(var(--lado) * 0.487);
+    width: calc(var(--lado) * 0.974);
+  }
+
+  .titulo {
+    margin-top: 20px;
+    font-size: clamp(1.75rem, 6dvh, 4rem);
+  }
+
+  .titulo,
+  .para,
+  .mandos,
+  .aviso,
+  .cambiar {
+    flex: none;
+  }
+
+  .cambiar {
+    align-self: start;
+  }
+
+  .hoja {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .karaoke {
+    flex: 0 1 27rem;
   }
 }
 
