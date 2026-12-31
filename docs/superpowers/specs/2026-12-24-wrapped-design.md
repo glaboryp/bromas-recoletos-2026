@@ -113,6 +113,8 @@ Catálogo de dibujos:
 | Papamóvil | El papamóvil llega entre banderas, con Madrid al fondo | Ninguno |
 | Camiseta | Se estampa la segunda estrella y cae confeti | Ninguno |
 | Tartas | Tres tartas que cumplen 50, con globos y un extintor preocupado | Ninguno |
+| Castillo | Un castillo sonriente que crece flor a flor entre abejas | Ninguno |
+| Humo | Una persona hace tres deportes a la misma hora, en tres recuadros, y desaparece de todos con una bomba de humo | Ninguno |
 
 La longitud de cada bufanda sale de su puesto, no de la cifra, porque la cifra es texto libre («1.312 h»).
 
@@ -145,7 +147,7 @@ En el mismo almacén, un documento JSON por pantalla: `wrapped/<id>/<timestamp>.
 
 ## Aspecto
 
-Parte de `DESIGN.md` y del boceto que aprobó la usuaria: titular grande en Bagel Fat One y dibujo que cuenta el dato. En horizontal, texto a la izquierda y dibujo a la derecha; en vertical, texto arriba y dibujo debajo. Las escenas (copas, coche, premio, metaverso, coro, guitarra, papamóvil y tartas) van siempre debajo del texto y a todo el ancho; en el móvil se ve su parte central. El contador va centrado. Los tamaños dependen de la pantalla, no de píxeles fijos.
+Parte de `DESIGN.md` y del boceto que aprobó la usuaria: titular grande en Bagel Fat One y dibujo que cuenta el dato. En horizontal, texto a la izquierda y dibujo a la derecha; en vertical, texto arriba y dibujo debajo. Las escenas (copas, coche, premio, metaverso, coro, guitarra, papamóvil, tartas y castillo) van siempre debajo del texto y a todo el ancho; en el móvil se ve su parte central. El contador va centrado. Los tamaños dependen de la pantalla, no de píxeles fijos.
 
 Cambia dos reglas de `DESIGN.md`, solo dentro del Wrapped: se usan más colores que el verde (salen de la fruta escarchada del roscón) y se mueve algo más que el roscón. Hay que apuntarlo allí.
 

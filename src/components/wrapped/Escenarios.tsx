@@ -715,3 +715,186 @@ export const Tartas = () => (
     </g>
   </Escenario>
 );
+
+const PETALOS = "M0 0C-5 -3 -3.5 -7 0 -6.5 3.5 -7 5 -3 0 0ZM0 0C1.3 -5.7 5.6 -5.5 6.2 -2 7.8 1.2 4.4 3.8 0 0ZM0 0C5.8 .6 6.3 4.8 3.8 6 1.3 8.4 -2.2 5.6 0 0ZM0 0C2.2 5.6 -1.3 8.4 -3.8 6 -6.3 4.8 -5.8 .6 0 0ZM0 0C-4.4 3.8 -7.8 1.2 -6.2 -2 -5.6 -5.5 -1.3 -5.7 0 0Z";
+const FLORES = [GUINDA, ROSA, NARANJA, "#ffffff", AZUL, ORO, "#e8679a"];
+const PASO = 8.4;
+const ALTURAS = [10, 10, 7, 6, 12, 12, 6, 7, 10, 10];
+
+const Flor = ({ x, y, color, lado = 1, a }: { x: number; y: number; color: string; lado?: number; a: number }) => (
+  <g transform={`translate(${x} ${y}) scale(${lado})`}>
+    <g className={estilos.brotar} style={variables({ "--a": `${a.toFixed(2)}s` })}>
+      <path d={PETALOS} fill={color} />
+      <circle r="2" fill={color === ORO || color === NARANJA ? GUINDA : ORO} />
+    </g>
+  </g>
+);
+
+const Banderola = ({ x, y, color }: { x: number; y: number; color: string }) => (
+  <g className={estilos.brotar} style={variables({ "--a": "3.6s", transformOrigin: `${x}px ${y}px` })}>
+    <path d={`M${x} ${y}v-21`} stroke="#ffffff" strokeWidth="1.8" strokeLinecap="round" />
+    <path d={`M${x + 0.9} ${y - 21}l12 4 -12 4Z`} fill={color} />
+  </g>
+);
+
+const Abeja = ({ x, y, a }: { x: number; y: number; a: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <g className={estilos.zumbar} style={variables({ "--a": `${a}s` })}>
+      <ellipse cx="-1" cy="-4.5" rx="2.6" ry="4" fill="#dff3f7" transform="rotate(-20)" />
+      <ellipse rx="5.5" ry="3.8" fill={ORO} />
+      <path d="M-1.5 -3.600V3.600M1.5 -3.600V3.6" stroke={TINTA} strokeWidth="1.5" />
+      <circle cx="4" cy="-.8" r=".8" fill={TINTA} />
+    </g>
+  </g>
+);
+
+export const Castillo = () => (
+  <Escenario>
+    <path d="M-200 118Q0 108 200 116T600 116V140H-200Z" fill={VERDE} />
+    {Array.from({ length: 46 }, (_, i) => {
+      const x = -196 + i * 17.4;
+      if (x > 138 && x < 262) return null;
+      const alto = 24 + ((i * 29) % 46);
+      return (
+        <g key={i}>
+          <path d={`M${x} 122V${122 - alto}M${x} ${122 - alto * 0.35}q7 -2 9 -9q-8 0 -9 9`} stroke={VERDE} strokeWidth="2" fill={VERDE} strokeLinecap="round" />
+          <Flor x={x} y={122 - alto} lado={1.5} color={FLORES[(i * 3) % FLORES.length]} a={0.6 + ((i * 7) % 12) * 0.2} />
+        </g>
+      );
+    })}
+    <Banderola x={166.4} y={42} color={GUINDA} />
+    <Banderola x={233.6} y={42} color={GUINDA} />
+    <Banderola x={200} y={25} color={ORO} />
+    {ALTURAS.flatMap((alto, i) =>
+      Array.from({ length: alto }, (_, fila) => {
+        const [x, y] = [162.2 + i * PASO, 117 - fila * PASO];
+        return <Flor key={`${i}-${fila}`} x={x} y={y} lado={0.86} color={FLORES[(i * 2 + fila * 3 + ((i * fila) % 3)) % FLORES.length]} a={0.7 + fila * 0.24 + ((i * 5) % 7) * 0.05} />;
+      }),
+    )}
+    <g className={estilos.brotar} style={variables({ "--a": "3.9s", transformOrigin: "200px 96px" })}>
+      <path d="M183 95H217Q217 114 200 114T183 95Z" fill={TINTA} stroke="#ffffff" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M190 109.500Q200 103 210 109.5 206 114 200 114T190 109.500Z" fill={GUINDA} />
+      <path d="M184 86v-6a4.5 4.5 0 0 1 9 0v6ZM207 86v-6a4.5 4.5 0 0 1 9 0v6Z" fill={TINTA} stroke="#ffffff" strokeWidth="2" strokeLinejoin="round" />
+    </g>
+    <Abeja x={154} y={52} a={0} />
+    <Abeja x={244} y={18} a={-1.1} />
+    <Abeja x={92} y={34} a={-0.5} />
+    <Abeja x={322} y={42} a={-1.6} />
+  </Escenario>
+);
+
+const PELO_CASTANO = "#4a2818";
+const Miembro = ({ d, color, ancho = 9, ...resto }: { d: string; color: string; ancho?: number; className?: string; style?: CSSProperties }) => (
+  <g fill="none" strokeLinecap="round" strokeLinejoin="round" {...resto}>
+    <path d={d} stroke={TINTA} strokeWidth={ancho + 4.5} />
+    <path d={d} stroke={color} strokeWidth={ancho} />
+  </g>
+);
+
+const Cabeza = ({ x, y }: { x: number; y: number }) => (
+  <g transform={`translate(${x} ${y})`}>
+    <path d="M-9 -4Q-23 -8 -24 9 -15 7 -9 2Z" fill={PELO_CASTANO} stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
+    <circle r="11.5" fill={PIELES[0]} stroke={TINTA} strokeWidth="2.2" />
+    <path d="M9 -6.500Q0 -2 -5 -2 -6 4 -9.5 5.5 -13.5 -4 -7 -9.5 2 -14.5 9 -6.500Z" fill={PELO_CASTANO} />
+    <path d="M1 -.5v2M7 -.5v2" stroke={TINTA} strokeWidth="2.4" strokeLinecap="round" />
+    <path d="M1.5 5q3 2.5 5.5 0" fill="none" stroke={TINTA} strokeWidth="1.8" strokeLinecap="round" />
+  </g>
+);
+
+const NUBE = [[-32, 6, 17], [-17, -11, 19], [6, -17, 21], [27, -6, 18], [36, 9, 14], [12, 9, 21], [-13, 11, 19]];
+
+const Sala = ({ y, fondo, a, x, resto, children }: { y: number; fondo: string; a: number; x: number; resto: ReactNode; children: ReactNode }) => (
+  <g transform={`translate(8 ${y})`}>
+    <rect width="304" height="92" rx="13" fill={fondo} stroke={TINTA} strokeWidth="4.5" />
+    {resto}
+    <g className={estilos.esfumarse} style={variables({ "--a": `${a + 0.12}s` })}>
+      {children}
+    </g>
+    <g className={estilos.reloj}>
+      <rect x="238" y="10" width="56" height="23" rx="6" fill={TINTA} />
+      <text x="266" y="27.5" textAnchor="middle" className={estilos.rotulo} fontSize="17" fill={ORO}>
+        19:00
+      </text>
+    </g>
+    <g transform={`translate(${x} 48)`}>
+      <g className={estilos.nubarron} style={variables({ "--a": `${a}s` })}>
+        {[TINTA, "#ffffff"].map((color, i) => (
+          <g key={color} fill={color}>
+            {NUBE.map(([cx, cy, r]) => (
+              <circle key={cx} cx={cx} cy={cy} r={r + 3 - i * 3} />
+            ))}
+          </g>
+        ))}
+        <text y="7" textAnchor="middle" className={estilos.rotulo} fontSize="22" fill={GUINDA}>
+          ¡Puf!
+        </text>
+      </g>
+    </g>
+  </g>
+);
+
+export const Humo = () => (
+  <Lateral>
+    <Sala y={3} fondo={ROSA} a={3.1} x={140} resto={<rect x="52" y="76" width="176" height="8" rx="4" fill={VERDE} stroke={TINTA} strokeWidth="2.6" />}>
+      <g className={estilos.mecerse}>
+        <Miembro d="M138 67 194 33" color={TINTA} ancho={11} />
+        <Miembro d="M194 33 201 29" color={PIELES[0]} ancho={7} />
+        <Miembro d="M138 67 108 42" color={GUINDA} ancho={15} />
+        <Miembro d="M112 46 156 44" color={PIELES[0]} ancho={6} />
+        <Cabeza x={101} y={24} />
+      </g>
+    </Sala>
+    <Sala
+      y={104}
+      fondo={AZUL}
+      a={3.45}
+      x={140}
+      resto={
+        <>
+          <path d="M3 80H301" stroke={TINTA} strokeWidth="3" />
+          <g className={estilos.soltar}>
+            <path d="M66 42H214" stroke={TINTA} strokeWidth="5" strokeLinecap="round" />
+            <g fill={GUINDA} stroke={TINTA} strokeWidth="2.6">
+              <rect x="72" y="20" width="11" height="44" rx="4" />
+              <rect x="86" y="27" width="8" height="30" rx="3.5" />
+              <rect x="197" y="20" width="11" height="44" rx="4" />
+              <rect x="186" y="27" width="8" height="30" rx="3.5" />
+            </g>
+          </g>
+        </>
+      }
+    >
+      <Miembro d="M137 58 124 68 126 78M143 58 156 68 154 78" color={TINTA} ancho={9} />
+      <g className={estilos.levantar}>
+        <Miembro d="M140 42V56" color={GUINDA} ancho={18} />
+        <Miembro d="M130 40 117 50 118 42M150 40 163 50 162 42" color={PIELES[0]} ancho={6} />
+        <Cabeza x={140} y={21} />
+      </g>
+    </Sala>
+    <Sala
+      y={205}
+      fondo="#ffffff"
+      a={3.8}
+      x={140}
+      resto={
+        <>
+          <path d="M2.5 78H301.500V79Q301.5 89.5 291 89.500H13Q2.5 89.5 2.5 79Z" fill={VERDE} />
+          <clipPath id="pista">
+            <rect x="4" y="4" width="296" height="84" rx="10" />
+          </clipPath>
+          <g clipPath="url(#pista)">
+            <path className={estilos.pista} d="M-60 84H380" stroke="#ffffff" strokeWidth="3" strokeDasharray="22 18" />
+            <path className={estilos.pista} d="M-60 24H380M-46 42H380M-30 60H380" stroke={ROSA} strokeWidth="3.5" strokeLinecap="round" strokeDasharray="34 86" />
+          </g>
+        </>
+      }
+    >
+      <Miembro className={`${estilos.zancada} ${estilos.zancadaDos}`} d="M136 54 148 64 139 77" color={TINTA} ancho={8} />
+      <Miembro className={`${estilos.brazada} ${estilos.zancadaDos}`} d="M142 38 132 47 142 51" color={PIELES[0]} ancho={5.5} />
+      <Miembro d="M142 38 136 54" color={GUINDA} ancho={15} />
+      <Miembro className={estilos.zancada} d="M136 54 148 64 139 77" color={TINTA} ancho={8} />
+      <Miembro className={estilos.brazada} d="M142 38 132 47 142 51" color={PIELES[0]} ancho={5.5} />
+      <Cabeza x={148} y={19} />
+    </Sala>
+  </Lateral>
+);

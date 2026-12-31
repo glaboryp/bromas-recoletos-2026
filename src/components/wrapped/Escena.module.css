@@ -30,6 +30,14 @@
   --remate: 5.7s;
 }
 
+.escena[data-dibujo="castillo"] {
+  --remate: 4.4s;
+}
+
+.escena[data-dibujo="humo"] {
+  --remate: 4.8s;
+}
+
 .escena[data-dibujo="contador"] {
   --remate: 3.4s;
 }
