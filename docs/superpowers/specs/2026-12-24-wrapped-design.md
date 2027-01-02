@@ -117,7 +117,7 @@ Catálogo de dibujos:
 | Humo | Una persona hace tres deportes a la misma hora, en tres recuadros, y desaparece de todos con una bomba de humo | Ninguno |
 | Bici | Una persona pedalea entre monumentos; se abre el plano y era una bici estática delante de la tele | Ninguno |
 | Calles | Alguien con chaleco y casco desenrolla la calle de noche; detrás brotan los edificios y sale el sol, con sueño | Ninguno |
-| Aparcar | De noche, un coche con tuppers en la baca baja colgado de un cable, entre láseres, hasta un hueco justísimo; un gato ni se despierta | Ninguno |
+| Aparcar | De noche, un coche baja colgado de un cable, entre láseres, hasta un hueco justísimo; un gato ni se despierta | Ninguno |
 
 La longitud de cada bufanda sale de su puesto, no de la cifra, porque la cifra es texto libre («1.312 h»).
 

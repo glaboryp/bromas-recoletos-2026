@@ -1176,15 +1176,6 @@ export const Aparcar = () => (
           <path d="M174 101 200 28 226 101" strokeWidth="1.4" />
           <circle cx="200" cy="27" r="3" fill={ORO} stroke={TINTA} strokeWidth="1.2" />
         </g>
-        <g className={estilos.brinco} stroke={TINTA} strokeWidth="1.6" strokeLinejoin="round">
-          {[GUINDA, ORO, AZUL].map((tapa, i) => (
-            <g key={tapa} transform={`translate(${[198, 199, 197][i]} ${75 - i * 8.5})`}>
-              <path d={`M${i * 2 - 13} -5H${13 - i * 2}L${11.5 - i * 2} 1H${i * 2 - 11.5}Z`} fill="#ffffff" />
-              <rect x={i * 2 - 14.5} y="-7.5" width={29 - i * 4} height="3" rx="1.2" fill={tapa} />
-            </g>
-          ))}
-        </g>
-        <path d="M184 77.500H212" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
         <Turismo x={200} color={VERDE}>
           <g transform="translate(6 -29) scale(.56)">
             <Cabeza x={0} y={0} />
