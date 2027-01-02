@@ -53,6 +53,11 @@
   --remate: 4.5s;
 }
 
+.escena[data-dibujo="prenda"] {
+  --giro: 3.1s;
+  --remate: 4.3s;
+}
+
 .escena[data-dibujo="contador"] {
   --remate: 3.4s;
 }

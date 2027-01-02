@@ -1190,3 +1190,100 @@ export const Aparcar = () => (
     </g>
   </Escenario>
 );
+
+const ALMACEN = "#a81529";
+const MANGAS = [AZUL, NARANJA, VERDE, "#ffffff", ROSA, ORO];
+
+const Brazo = ({ x, alto, i, children }: { x: number; alto: number; i: number; children?: ReactNode }) => (
+  <g transform={`translate(${x} 150)`}>
+    <g className={estilos.agarrar} style={variables({ "--a": `${-((i * 0.37) % 1.3).toFixed(2)}s` })}>
+      <Miembro d={`M0 0V${10 - alto}`} color={PIELES[(i * 2) % 3]} />
+      <Miembro d={`M0 10V${38 - alto}`} color={MANGAS[i % 6]} ancho={12} />
+      <g transform={`translate(0 ${-alto})`} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {[
+          [TINTA, 6.4, 13.5],
+          [PIELES[(i * 2) % 3], 3.2, 9.5],
+        ].map(([color, dedo, palma]) => (
+          <g key={color} stroke={color as string}>
+            <path d="M-4 4-8 -7M-1.500 2-3 -10M1.500 2 3 -10M4 4 8 -6M5 8 12 3" strokeWidth={dedo} />
+            <path d="M-1 6H1" strokeWidth={palma} />
+          </g>
+        ))}
+      </g>
+      {children}
+    </g>
+  </g>
+);
+
+const Bota = ({ x }: { x: number }) => (
+  <g transform={`translate(${x} 108)`} stroke={TINTA} strokeWidth="2" strokeLinejoin="round">
+    <path d="M-5 -17H5V-10Q13 -9 13 -3H-5Z" fill={PELO_NEGRO} stroke="#ffffff" strokeWidth="1.2" />
+    <path d="M-6.500 -4.500H14.500V0H-6.500Z" fill={ORO} strokeWidth="1.4" />
+    <path d="M-6.500 -19H6.500V-15H-6.500Z" fill={ROSA} strokeWidth="1.4" />
+  </g>
+);
+
+export const Prenda = () => (
+  <Escenario>
+    {Array.from({ length: 14 }, (_, i) => -200 + i * 62).map((x, i) => (
+      <g key={x} transform={`translate(${x} 0)`}>
+        <path d="M0 30V140M0 58H62M0 92H62" stroke={ALMACEN} strokeWidth="4" />
+        <path d={i % 2 ? "M8 40H28V56H8ZM34 46H54V56H34ZM14 70H46V90H14Z" : "M10 44H42V56H10ZM8 74H26V90H8ZM32 68H54V90H32Z"} fill={ALMACEN} />
+      </g>
+    ))}
+    <path d="M-200 9H600" stroke={TINTA} strokeWidth="6" />
+    <path d="M-200 9H600" stroke="#ffffff" strokeWidth="2.6" />
+    <g className={estilos.gentio}>
+      {Array.from({ length: 33 }, (_, i) => (
+        <Brazo key={i} x={-198 + i * 25} alto={78 + ((i * 17) % 23)} i={i} />
+      ))}
+    </g>
+    <g className={estilos.saltar}>
+      <g stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round">
+        <path d="M166 108H212V160H166Z" fill={NARANJA} />
+        <path d="M184 108H194V160H184Z" fill={ORO} strokeWidth="1.2" />
+      </g>
+      <Miembro d="M184 76 180 92M194 76 199 92" color={AZUL} ancho={9} />
+      <Bota x={178} />
+      <Bota x={199} />
+      <Miembro d="M180 56 168 66 178 75" color={VERDE} ancho={6.5} />
+      <Miembro d="M189 57V73" color={VERDE} ancho={17} />
+      <Miembro d="M196 56 209 42 228 20" color={PIELES[0]} ancho={6.5} />
+      <Miembro d="M195 57 199 53" color={VERDE} ancho={7} />
+      <path transform="translate(208 43.5) rotate(42) scale(1.1)" d="M0 3.500Q-5 -.5 -2.500 -2.500 -.5 -3.500 0 -1.200 .5 -3.500 2.500 -2.500 5 -.5 0 3.500Z" fill={GUINDA} />
+      <Cabeza x={189} y={36} pelo="#7a4a22" />
+    </g>
+    <g className={estilos.ultima}>
+      <g transform="translate(228 21)">
+        <g className={estilos.percha}>
+          <path d="M0 0Q0 -8 -4 -8M0 0V4L-11 10H11L0 4" fill="none" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M-11 9-5 8Q0 14 5 8L11 9 8 22 17 44Q12 48 8 44 4 48 0 44 -4 48 -8 44 -12 48 -17 44L-8 22Z" fill={ORO} stroke={TINTA} strokeWidth="2.2" strokeLinejoin="round" />
+          <path d="M-8 22H8" stroke={TINTA} strokeWidth="2.6" />
+          <path d="M-5 29h.01M4 30h.01M-9 37h.01M0 37h.01M9 38h.01M0 16h.01" stroke={NARANJA} strokeWidth="3.4" strokeLinecap="round" />
+        </g>
+      </g>
+      <Miembro d="M225.500 20H230" color={PIELES[0]} ancho={5} className={estilos.agarrada} />
+    </g>
+    {[[246, 22, 9, 3.1], [208, 20, 7, 3.25], [247, 60, 7, 3.4]].map(([x, y, lado, a]) => (
+      <g key={a} transform={`translate(${x} ${y})`}>
+        <g className={estilos.brotar} style={variables({ "--a": `${a}s` })}>
+          <Estrella x={0} y={0} lado={lado} fill="#ffffff" />
+        </g>
+      </g>
+    ))}
+    <g className={estilos.gentio}>
+      {[-182, -130, -84, -28, 22, 74, 118, 152, 258, 296, 342, 398, 444, 500, 552].map((x, i) => (
+        <Brazo key={x} x={x} alto={66 + ((i * 11) % 15)} i={i + 2}>
+          {x === 152 && (
+            <g className={estilos.brotar} style={variables({ "--a": "3.7s" })}>
+              <g transform="translate(0 -96) scale(.75)">
+                <path d="M-1 40V-26" stroke={TINTA} strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M0 -25Q8 -29 14 -25T27 -25V-9Q20 -5 14 -9T0 -9Z" fill="#ffffff" stroke={TINTA} strokeWidth="1.8" strokeLinejoin="round" />
+              </g>
+            </g>
+          )}
+        </Brazo>
+      ))}
+    </g>
+  </Escenario>
+);

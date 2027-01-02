@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { coloresBufanda, coloresFunda, type Dibujo as DatosDibujo, type Fondo } from "@/lib/pantallas";
 import { Contador } from "./Contador";
 import estilos from "./Dibujos.module.css";
-import { Acreditacion, Aparcar, Bici, Calles, Camiseta, Castillo, Coche, Copas, Coro, Guitarra, Humo, Libros, Metaverso, Obras, Papamovil, Premio, Tartas, Tele } from "./Escenarios";
+import { Acreditacion, Aparcar, Bici, Calles, Camiseta, Castillo, Coche, Copas, Coro, Guitarra, Humo, Libros, Metaverso, Obras, Papamovil, Premio, Prenda, Tartas, Tele } from "./Escenarios";
 import { IconoWrapped } from "./Iconos";
 
 type De<T extends DatosDibujo["tipo"]> = Extract<DatosDibujo, { tipo: T }>;
@@ -168,5 +168,7 @@ export function Dibujo({ dibujo, fondo, quieta }: { dibujo: DatosDibujo; fondo: 
       return <Calles />;
     case "aparcar":
       return <Aparcar />;
+    case "prenda":
+      return <Prenda />;
   }
 }

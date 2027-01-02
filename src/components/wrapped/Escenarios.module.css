@@ -1241,3 +1241,123 @@
     opacity: 0;
   }
 }
+
+/* At rest the crowd has given up. */
+.gentio {
+  transform: translateY(56px);
+  animation: gentio 3.4s 0.1s both;
+}
+
+.agarrar {
+  animation: agarrar 0.65s var(--a) ease-in-out infinite alternate;
+}
+
+.saltar {
+  animation: saltar 2.6s 0.2s both;
+}
+
+.ultima {
+  animation: ultima 2.6s 0.2s both;
+}
+
+.percha {
+  animation: percha 0.9s ease-in-out infinite alternate;
+}
+
+/* The winning fingers only show once they hold the hanger. */
+.agarrada {
+  animation: ver 0.01s 2.4s both;
+}
+
+@keyframes gentio {
+  from {
+    transform: translateY(130px);
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  35% {
+    transform: translateY(6px);
+  }
+
+  45% {
+    transform: translateY(14px);
+  }
+
+  54% {
+    transform: translateY(-3px);
+  }
+
+  62% {
+    transform: translateY(8px);
+  }
+
+  72%,
+  82% {
+    transform: translateY(0);
+    animation-timing-function: ease-in-out;
+  }
+
+  to {
+    transform: translateY(56px);
+  }
+}
+
+@keyframes agarrar {
+  from {
+    transform: rotate(-6deg);
+  }
+
+  to {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes saltar {
+  from,
+  68% {
+    transform: translateY(135px);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  85% {
+    transform: translateY(-12px);
+    animation-timing-function: ease-in;
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes ultima {
+  from {
+    transform: translate(-340px, -12px);
+    animation-timing-function: cubic-bezier(0.3, 0.6, 0.4, 1);
+  }
+
+  55%,
+  85% {
+    transform: translateY(-12px);
+    animation-timing-function: ease-in;
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes percha {
+  from {
+    transform: rotate(-5deg);
+  }
+
+  to {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes ver {
+  from {
+    opacity: 0;
+  }
+}
