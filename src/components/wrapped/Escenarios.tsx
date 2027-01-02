@@ -1102,3 +1102,100 @@ export const Calles = () => (
     </g>
   </Escenario>
 );
+
+const FACHADA = "#0b4a41";
+
+/* 56 units long, with the ground at y 0. What goes inside shows through the windows. */
+const Turismo = ({ x, color, children }: { x: number; color: string; children?: ReactNode }) => (
+  <g transform={`translate(${x} 120)`} stroke={TINTA} strokeWidth="1.8" strokeLinejoin="round">
+    <path d="M-20 -40H16V-20H-20Z" fill={children ? "#d8f1f7" : TINTA} stroke="none" />
+    {children}
+    <path d="M-28 -7V-19Q-28 -23 -23 -24L-18 -38Q-17 -42 -12 -42H8Q12 -42 14 -39L21 -24Q28 -23 28 -16V-7ZM-18 -24H-3V-38H-12Q-14 -38 -14.5 -36ZM0 -24H16L10.5 -36Q9.5 -38 7.5 -38H0Z" fill={color} fillRule="evenodd" />
+    <path d="M-1.5 -23V-8M3 -19.5H7" fill="none" strokeLinecap="round" />
+    <path d="M-28 -18H-25V-13H-28ZM28 -18H25V-13H28Z" fill={ORO} strokeWidth="1" />
+    {[-16, 16].map((r) => (
+      <g key={r}>
+        <circle cx={r} cy="-6" r="6" fill={PELO_NEGRO} />
+        <circle cx={r} cy="-6" r="2.4" fill="#ffffff" stroke="none" />
+      </g>
+    ))}
+  </g>
+);
+
+const Laser = ({ d, a }: { d: string; a: number }) => (
+  <g className={estilos.laser} style={variables({ "--a": `${a}s` })} fill="none">
+    <path d={d} stroke={GUINDA} strokeWidth="3.2" />
+    <path d={d} stroke={ROSA} strokeWidth="0.9" />
+  </g>
+);
+
+export const Aparcar = () => (
+  <Escenario>
+    <path d="M-200 24H600V106H-200Z" fill={FACHADA} />
+    <path d="M-200 20H600V25H-200Z" fill={VERDE} />
+    {Array.from({ length: 11 }, (_, i) => -200 + i * 80).map((x, i) => (
+      <g key={x} transform={`translate(${x} 0)`}>
+        {[-40, x === 200 ? 40 : 0].map((v) => (
+          <g key={v}>
+            <path d={`M${v - 6} 52V37a6 6 0 0 1 12 0V52Z`} fill={(i + v) % 3 ? TINTA : ORO} />
+            <path d={`M${v - 9} 52H${v + 9}M${v - 8} 46V52M${v - 4} 46V52M${v} 46V52M${v + 4} 46V52M${v + 8} 46V52M${v - 9} 46H${v + 9}`} stroke={VERDE} strokeWidth="1.1" />
+          </g>
+        ))}
+        <path d="M-32 72H32V106H-32Z" fill={i % 2 ? ORO : TINTA} />
+        {Array.from({ length: 8 }, (_, r) => (
+          <path key={r} d={`M${r * 8 - 32} 62h8v9a4 4 0 0 1 -8 0Z`} fill={r % 2 ? "#ffffff" : [GUINDA, NARANJA, AZUL][i % 3]} />
+        ))}
+      </g>
+    ))}
+    <path d="M-200 104H600V112H-200Z" fill={ASFALTO} />
+    <path d="M-200 112H600V160H-200Z" fill={TINTA} />
+    <Laser d="M-200 20 600 64M-200 66 600 22" a={1.1} />
+    <Laser d="M-200 50 600 90M-200 92 600 48" a={1.75} />
+    <Laser d="M-200 84 600 110M-200 112 600 82" a={2.3} />
+    <rect x="171" y="31" width="58" height="17" rx="2.5" fill="#ffffff" stroke={GUINDA} strokeWidth="2" />
+    <text x="200" y="43" textAnchor="middle" className={estilos.rotulo} fontSize="9.5" fill={TINTA}>
+      Completo
+    </text>
+    <g stroke={TINTA} strokeWidth="1.3" strokeLinejoin="round" strokeLinecap="round">
+      <path d="M204 30Q203 18 213 18 224 18 224 30Z" fill={NARANJA} />
+      <path d="M223 28Q230 30 226 38" fill="none" strokeWidth="4.4" />
+      <path d="M223 28Q230 30 226 38" fill="none" stroke={NARANJA} strokeWidth="2.2" />
+      <path d="M197 29Q194.5 23 196 14L201 19.500H205L210 14Q211.5 23 209 29 203 32 197 29Z" fill={NARANJA} />
+      <path d="M199 25q1.200 1.200 2.400 0M204.500 25q1.200 1.200 2.400 0" fill="none" strokeWidth="1" />
+    </g>
+    {[0, 1.2].map((a) => (
+      <path key={a} className={estilos.nota} style={variables({ "--a": `${a}s` })} d="M186 9h6l-6 7h6" fill="none" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    ))}
+    {[-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6].map((k) => (
+      <Turismo key={k} x={200 + k * 60} color={[ROSA, AZUL, NARANJA, "#ffffff", GUINDA][(k + 10) % 5]} />
+    ))}
+    <g className={estilos.descolgar}>
+      <path className={estilos.soltarCable} d="M200 -500V28" stroke="#8aa5a0" strokeWidth="1.2" />
+      <g className={estilos.balanceo}>
+        <g className={estilos.soltarCable} fill="none" stroke="#ffffff" strokeLinejoin="round">
+          <path d="M174 101 200 28 226 101" strokeWidth="1.4" />
+          <circle cx="200" cy="27" r="3" fill={ORO} stroke={TINTA} strokeWidth="1.2" />
+        </g>
+        <g className={estilos.brinco} stroke={TINTA} strokeWidth="1.6" strokeLinejoin="round">
+          {[GUINDA, ORO, AZUL].map((tapa, i) => (
+            <g key={tapa} transform={`translate(${[198, 199, 197][i]} ${75 - i * 8.5})`}>
+              <path d={`M${i * 2 - 13} -5H${13 - i * 2}L${11.5 - i * 2} 1H${i * 2 - 11.5}Z`} fill="#ffffff" />
+              <rect x={i * 2 - 14.5} y="-7.5" width={29 - i * 4} height="3" rx="1.2" fill={tapa} />
+            </g>
+          ))}
+        </g>
+        <path d="M184 77.500H212" stroke="#ffffff" strokeWidth="2" strokeLinecap="round" />
+        <Turismo x={200} color={VERDE}>
+          <g transform="translate(6 -29) scale(.56)">
+            <Cabeza x={0} y={0} />
+            <path d="M-8 -1.500H11V1Q10 4 7 4T3 1H2Q1 4 -2 4T-5 0Z" fill={PELO_NEGRO} stroke="none" />
+          </g>
+        </Turismo>
+        <g className={estilos.intermitente} fill={NARANJA}>
+          <circle cx="173" cy="104.500" r="4" />
+          <circle cx="227" cy="104.500" r="4" />
+        </g>
+      </g>
+    </g>
+  </Escenario>
+);

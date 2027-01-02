@@ -33,6 +33,7 @@ const DIBUJOS: Record<Dibujo["tipo"], string> = {
   humo: "Tres deportes y bomba de humo",
   bici: "Bici estática delante de la tele",
   calles: "Calles que se desenrollan",
+  aparcar: "Aparcar como en una peli de espías",
 };
 const COLORES: Record<Fondo, string> = { verde: "Verde", blanco: "Blanco", guinda: "Guinda", naranja: "Naranja", tinta: "Oscuro" };
 const NOMBRES_ICONO: Record<Icono, string> = {

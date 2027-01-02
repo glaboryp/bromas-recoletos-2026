@@ -17,6 +17,7 @@ const COMPOSICION: Partial<Record<DatosDibujo["tipo"], "centro" | "ancha">> = {
   castillo: "ancha",
   bici: "ancha",
   calles: "ancha",
+  aparcar: "ancha",
 };
 
 export function Escena({ pantalla, quieta = false }: { pantalla: DatosPantalla; quieta?: boolean }) {

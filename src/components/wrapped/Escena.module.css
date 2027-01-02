@@ -48,6 +48,11 @@
   --remate: 4s;
 }
 
+.escena[data-dibujo="aparcar"] {
+  --giro: 3.3s;
+  --remate: 4.5s;
+}
+
 .escena[data-dibujo="contador"] {
   --remate: 3.4s;
 }
