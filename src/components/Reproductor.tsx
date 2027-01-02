@@ -31,6 +31,21 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
     cargado?.play().catch(() => {});
   }, []);
 
+  useEffect(() => {
+    if (!sonando || !("wakeLock" in navigator)) return;
+    let bloqueo: Promise<WakeLockSentinel | void> | undefined;
+    // The browser drops the lock whenever the page is hidden, so ask again on return.
+    const pedir = () => {
+      if (!document.hidden) bloqueo = navigator.wakeLock.request("screen").catch(() => {});
+    };
+    pedir();
+    document.addEventListener("visibilitychange", pedir);
+    return () => {
+      document.removeEventListener("visibilitychange", pedir);
+      bloqueo?.then((b) => b?.release());
+    };
+  }, [sonando]);
+
   const alternar = () => {
     if (sonando) audio.current?.pause();
     else audio.current?.play().catch((e) => e.name !== "AbortError" && setFallo(true));
@@ -63,7 +78,10 @@ export function Reproductor({ cancion }: { cancion: Cancion }) {
               onPlay={() => setSonando(true)}
               onPause={() => setSonando(false)}
               onEnded={() => setSonando(false)}
-              onError={() => setFallo(true)}
+              onError={() => {
+                setSonando(false);
+                setFallo(true);
+              }}
             />
             {fallo ? (
               <div className={estilos.aviso} role="alert">
