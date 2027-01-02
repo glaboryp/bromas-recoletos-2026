@@ -1250,7 +1250,6 @@ export const Prenda = () => (
       <Miembro d="M189 57V73" color={VERDE} ancho={17} />
       <Miembro d="M196 56 209 42 228 20" color={PIELES[0]} ancho={6.5} />
       <Miembro d="M195 57 199 53" color={VERDE} ancho={7} />
-      <path transform="translate(208 43.5) rotate(42) scale(1.1)" d="M0 3.500Q-5 -.5 -2.500 -2.500 -.5 -3.500 0 -1.200 .5 -3.500 2.500 -2.500 5 -.5 0 3.500Z" fill={GUINDA} />
       <Cabeza x={189} y={36} pelo="#7a4a22" />
     </g>
     <g className={estilos.ultima}>
